@@ -14,6 +14,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { snapTradeRequest, corsHeadersFor, json as jsonBase } from "../_shared/snaptrade.ts";
+import { rateLimit, clientIp, readJson, str, optionalUuid, isUuid, errorResponse, HttpError } from "../_shared/security.ts";
 
 Deno.serve(async (req) => {
   const cors = corsHeadersFor(req);
@@ -21,6 +22,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
 
   try {
+    await rateLimit("st-disc-ip", clientIp(req), 20, 60);
     const authHeader = req.headers.get("Authorization") ?? "";
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
@@ -38,8 +40,11 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
-    const body = await req.json().catch(() => ({}));
-    const { accountId, fullDisconnect } = body as { accountId?: string; fullDisconnect?: boolean };
+    await rateLimit("st-disc-user", user.id, 10, 300);
+
+    const body = await readJson(req, 1024).catch(() => ({} as Record<string, unknown>));
+    const fullDisconnect = body.fullDisconnect === true;
+    const accountId = body.accountId == null ? undefined : (isUuid(body.accountId) ? body.accountId : (() => { throw new HttpError(400, "accountId is invalid."); })());
 
     if (fullDisconnect) {
       const { data: snapUser, error: fetchError } = await supabaseAdmin
@@ -47,7 +52,7 @@ Deno.serve(async (req) => {
         .select("snaptrade_user_id")
         .eq("user_id", user.id)
         .maybeSingle();
-      if (fetchError) return json({ error: fetchError.message }, 500);
+      if (fetchError) { console.error(fetchError); return json({ error: "Lookup failed." }, 500); }
 
       if (snapUser) {
         await snapTradeRequest("DELETE", "/snapTrade/deleteUser", {
@@ -57,7 +62,7 @@ Deno.serve(async (req) => {
 
       await supabase.from("snaptrade_accounts").delete().eq("user_id", user.id);
       const { error: deleteUserRowError } = await supabaseAdmin.from("snaptrade_users").delete().eq("user_id", user.id);
-      if (deleteUserRowError) return json({ error: deleteUserRowError.message }, 500);
+      if (deleteUserRowError) { console.error(deleteUserRowError); return json({ error: "Could not remove the connection." }, 500); }
 
       return json({ ok: true });
     }
@@ -69,11 +74,10 @@ Deno.serve(async (req) => {
       .delete()
       .eq("id", accountId)
       .eq("user_id", user.id);
-    if (deleteError) return json({ error: deleteError.message }, 500);
+    if (deleteError) { console.error(deleteError); return json({ error: "Could not remove the account." }, 500); }
 
     return json({ ok: true });
   } catch (err) {
-    const status = (err as { status?: number })?.status;
-    return json({ error: (err as Error).message || String(err) }, status && status < 500 ? status : 502);
+    return errorResponse(err, cors);
   }
 });

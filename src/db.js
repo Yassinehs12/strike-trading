@@ -1,5 +1,28 @@
 import { supabase } from "./supabaseClient";
 import { EMOTION_RATINGS_KEY } from "./lib/dailyReview";
+import {
+  LIMITS, RATE, throttle, ValidationError,
+  sanitizeText, sanitizeLine, sanitizeOptional, sanitizeSearchTerm,
+  assertUuid, assertUuidList, isUuid,
+  validateNumber, validateEnum, validateDateString, validateUsername, validateAge,
+  safeImageSrc, safeHttpUrl, validateImageFile,
+} from "./lib/security";
+
+/* ---------- input hardening helpers (OWASP A03/A04) ----------
+   Every write below goes through these so malformed or oversized input is
+   rejected BEFORE it reaches the API. The database enforces the same limits
+   (supabase-migrations/security_hardening.sql) because the browser can be
+   bypassed. Free text is cleaned (control/invisible chars, length) but not
+   HTML-encoded: React escapes on render, and encoding here would corrupt data. */
+const requireText = (v, label, max) => {
+  const t = sanitizeText(v, { max });
+  if (!t) throw new ValidationError(`${label} can't be empty.`);
+  return t;
+};
+const strArray = (arr, { maxItems = 50, maxLen = 100 } = {}) =>
+  (Array.isArray(arr) ? arr : []).slice(0, maxItems).map((x) => sanitizeLine(x, maxLen)).filter(Boolean);
+const imageList = (arr, max = 10) =>
+  (Array.isArray(arr) ? arr : []).slice(0, max).map(safeImageSrc).filter(Boolean);
 
 /* ---------- mapping: DB (snake_case) <-> app (camelCase) ---------- */
 const tradeFromDB = (r) => ({
@@ -31,32 +54,37 @@ const tradeFromDB = (r) => ({
   },
 });
 
-const tradeToDB = (t, userId) => ({
-  user_id: userId,
-  date: t.date,
-  asset: t.asset,
-  direction: t.direction,
-  entry: t.entry,
-  exit: t.exit,
-  lots: t.lots,
-  fees: t.fees,
-  setup: t.setup,
-  session: t.session,
-  status: t.status,
-  pnl: t.pnl,
-  risk_amount: t.riskAmount === "" || t.riskAmount == null ? null : Number(t.riskAmount),
-  holding_minutes: t.holdingMinutes || 0,
-  challenge_id: t.challengeId || null,
-  account_id: t.accountId || null,
-  screenshot: (t.screenshots && t.screenshots[0]) || t.screenshot || null,
-  screenshots: t.screenshots || [],
-  notes: t.notes || "",
-  emotion: t.emotion || "Neutral",
-  setup_grade: t.setupGrade || "A",
-  checklist_setup_confirmed: !!t.checklist?.setupConfirmed,
-  checklist_risk_sized: !!t.checklist?.riskSized,
-  checklist_news_checked: !!t.checklist?.newsChecked,
-});
+const tradeToDB = (t, userId) => {
+  assertUuid(userId, "user id");
+  const shots = imageList(t.screenshots?.length ? t.screenshots : (t.screenshot ? [t.screenshot] : []), 6);
+  const money = (v, label) => validateNumber(v, { min: -1e9, max: 1e9, label });
+  return {
+    user_id: userId,
+    date: validateDateString(t.date, "Trade date"),
+    asset: requireText(t.asset, "Asset", 30),
+    direction: validateEnum(t.direction, ["Long", "Short"], "Direction"),
+    entry: money(t.entry, "Entry"),
+    exit: money(t.exit, "Exit"),
+    lots: validateNumber(t.lots, { min: 0, max: 1e7, label: "Lots" }),
+    fees: money(t.fees ?? 0, "Fees"),
+    setup: sanitizeLine(t.setup, 60),
+    session: sanitizeLine(t.session, 30),
+    status: validateEnum(t.status, ["Win", "Loss", "BE"], "Status"),
+    pnl: money(t.pnl, "P&L"),
+    risk_amount: validateNumber(t.riskAmount, { min: 0, max: 1e9, label: "Risk amount", allowNull: true }),
+    holding_minutes: validateNumber(t.holdingMinutes || 0, { min: 0, max: 5_000_000, label: "Holding time" }),
+    challenge_id: t.challengeId ? assertUuid(t.challengeId, "challenge id") : null,
+    account_id: t.accountId ? assertUuid(t.accountId, "account id") : null,
+    screenshot: shots[0] || null,
+    screenshots: shots,
+    notes: sanitizeText(t.notes, { max: LIMITS.note }),
+    emotion: sanitizeLine(t.emotion || "Neutral", 30),
+    setup_grade: sanitizeLine(t.setupGrade || "A", 5),
+    checklist_setup_confirmed: !!t.checklist?.setupConfirmed,
+    checklist_risk_sized: !!t.checklist?.riskSized,
+    checklist_news_checked: !!t.checklist?.newsChecked,
+  };
+};
 
 const challengeFromDB = (r) => ({
   id: r.id,
@@ -74,22 +102,26 @@ const challengeFromDB = (r) => ({
   payoutHistory: r.payout_history || [],
 });
 
-const challengeToDB = (c, userId) => ({
-  user_id: userId,
-  firm: c.firm,
-  phase: c.phase,
-  stage: c.stage,
-  account_size: c.accountSize,
-  profit_target_pct: c.profitTargetPct,
-  max_daily_loss_pct: c.maxDailyLossPct,
-  max_total_loss_pct: c.maxTotalLossPct,
-  min_trading_days: c.minTradingDays,
-  duration_days: 0,
-  start_date: c.startDate,
-  profit_split_pct: c.profitSplitPct ?? null,
-  last_payout_net_profit: c.lastPayoutNetProfit ?? null,
-  payout_history: c.payoutHistory || [],
-});
+const challengeToDB = (c, userId) => {
+  assertUuid(userId, "user id");
+  const pct = (v, label) => validateNumber(v, { min: 0, max: 1000, label });
+  return {
+    user_id: userId,
+    firm: requireText(c.firm, "Firm", 80),
+    phase: sanitizeLine(c.phase, 40),
+    stage: sanitizeLine(c.stage, 40),
+    account_size: validateNumber(c.accountSize, { min: 0, max: 1e10, label: "Account size" }),
+    profit_target_pct: pct(c.profitTargetPct, "Profit target"),
+    max_daily_loss_pct: pct(c.maxDailyLossPct, "Max daily loss"),
+    max_total_loss_pct: pct(c.maxTotalLossPct, "Max total loss"),
+    min_trading_days: validateNumber(c.minTradingDays ?? 0, { min: 0, max: 3650, label: "Minimum trading days" }),
+    duration_days: 0,
+    start_date: validateDateString(c.startDate, "Start date"),
+    profit_split_pct: validateNumber(c.profitSplitPct ?? null, { min: 0, max: 100, label: "Profit split", allowNull: true }),
+    last_payout_net_profit: validateNumber(c.lastPayoutNetProfit ?? null, { min: -1e10, max: 1e10, label: "Last payout", allowNull: true }),
+    payout_history: Array.isArray(c.payoutHistory) ? c.payoutHistory.slice(0, 500) : [],
+  };
+};
 
 /* ---------- economic calendar (Forex Factory, via edge function proxy) ---------- */
 export async function fetchEconomicEvents() {
@@ -245,13 +277,15 @@ export async function fetchProfile(userId) {
 }
 
 export async function createProfile(userId, username, age) {
-  const { data, error } = await supabase.from("profiles").insert({ id: userId, username, age }).select().single();
+  assertUuid(userId, "user id");
+  const { data, error } = await supabase.from("profiles").insert({ id: userId, username: validateUsername(username), age: validateAge(age) }).select().single();
   if (error) throw error;
   return data;
 }
 
 export async function updateProfileUsername(userId, username) {
-  const { data, error } = await supabase.from("profiles").update({ username }).eq("id", userId).select().single();
+  assertUuid(userId, "user id");
+  const { data, error } = await supabase.from("profiles").update({ username: validateUsername(username) }).eq("id", userId).select().single();
   if (error) throw error;
   return data;
 }
@@ -274,18 +308,26 @@ export async function fetchProfilesByIds(userIds) {
 }
 
 export async function updateProfileDetails(userId, { bio, avatarUrl }) {
+  assertUuid(userId, "user id");
+  throttle("profile:update", RATE.write);
   const patch = {};
-  if (bio !== undefined) patch.bio = bio;
-  if (avatarUrl !== undefined) patch.avatar_url = avatarUrl;
+  if (bio !== undefined) patch.bio = sanitizeText(bio, { max: LIMITS.bio });
+  if (avatarUrl !== undefined) {
+    const url = avatarUrl === null ? null : safeHttpUrl(avatarUrl);
+    if (avatarUrl !== null && !url) throw new ValidationError("Invalid avatar URL.");
+    patch.avatar_url = url;
+  }
   const { data, error } = await supabase.from("profiles").update(patch).eq("id", userId).select().single();
   if (error) throw error;
   return data;
 }
 
 export async function uploadAvatar(file, userId) {
-  const ext = file.name.split(".").pop();
+  assertUuid(userId, "user id");
+  throttle("upload", RATE.upload);
+  const { ext, type } = await validateImageFile(file, { maxBytes: 5 * 1024 * 1024 });
   const path = `${userId}/${Date.now()}.${ext}`;
-  const { error } = await supabase.storage.from("avatars").upload(path, file, { upsert: true });
+  const { error } = await supabase.storage.from("avatars").upload(path, file, { upsert: true, contentType: type });
   if (error) throw error;
   const { data } = supabase.storage.from("avatars").getPublicUrl(path);
   return data.publicUrl;
@@ -309,6 +351,7 @@ export async function fetchOwnStats(userId) {
 
 /* ---------- friendships ---------- */
 export async function fetchFriendship(userId, otherId) {
+  assertUuidList([userId, otherId]); // interpolated into a raw .or() filter below
   const { data, error } = await supabase
     .from("friendships")
     .select("*")
@@ -319,6 +362,8 @@ export async function fetchFriendship(userId, otherId) {
 }
 
 export async function sendFriendRequest(userId, otherId) {
+  assertUuidList([userId, otherId]);
+  throttle("friend:request", RATE.social);
   const { data, error } = await supabase
     .from("friendships")
     .insert({ requester_id: userId, addressee_id: otherId, status: "pending" })
@@ -345,6 +390,7 @@ export async function removeFriendship(id) {
 // All accepted friendships this user is part of (either side), with the
 // other person's profile attached — powers the Friends page list.
 export async function fetchFriends(userId) {
+  assertUuid(userId, "user id");
   const { data, error } = await supabase
     .from("friendships")
     .select("*")
@@ -395,6 +441,7 @@ export function subscribeToFriendRequests(userId, onInsert) {
 
 /* ---------- direct messages ---------- */
 export async function fetchDirectMessages(userId, otherId) {
+  assertUuidList([userId, otherId]);
   const { data, error } = await supabase
     .from("direct_messages")
     .select("*")
@@ -405,9 +452,14 @@ export async function fetchDirectMessages(userId, otherId) {
 }
 
 export async function sendDirectMessage(senderId, recipientId, body, senderUsername, imageUrl = null) {
+  assertUuidList([senderId, recipientId]);
+  throttle("dm:send", RATE.message);
+  body = sanitizeOptional(body, { max: LIMITS.dmBody });
+  imageUrl = imageUrl ? safeHttpUrl(imageUrl) : null;
+  if (!body && !imageUrl) throw new ValidationError("Message can't be empty.");
   const { data, error } = await supabase
     .from("direct_messages")
-    .insert({ sender_id: senderId, recipient_id: recipientId, body: body || null, image_url: imageUrl })
+    .insert({ sender_id: senderId, recipient_id: recipientId, body, image_url: imageUrl })
     .select()
     .single();
   if (error) throw error;
@@ -418,9 +470,11 @@ export async function sendDirectMessage(senderId, recipientId, body, senderUsern
 }
 
 export async function uploadDmImage(file, senderId) {
-  const ext = file.name.split(".").pop();
+  assertUuid(senderId, "user id");
+  throttle("upload", RATE.upload);
+  const { ext, type } = await validateImageFile(file, { maxBytes: 8 * 1024 * 1024 });
   const path = `${senderId}/${Date.now()}.${ext}`;
-  const { error } = await supabase.storage.from("dm-attachments").upload(path, file);
+  const { error } = await supabase.storage.from("dm-attachments").upload(path, file, { contentType: type });
   if (error) throw error;
   const { data } = supabase.storage.from("dm-attachments").getPublicUrl(path);
   return data.publicUrl;
@@ -461,6 +515,7 @@ export function subscribeToDirectMessages(userId, onInsert, tag = "default") {
 
 // Distinct list of people this user has exchanged messages with, most recent first.
 export async function fetchConversations(userId) {
+  assertUuid(userId, "user id");
   const { data, error } = await supabase
     .from("direct_messages")
     .select("*")
@@ -516,16 +571,27 @@ export async function fetchForumPosts() {
 }
 
 export async function insertForumPost(userId, username, title, body, imageUrl = null) {
-  const { data, error } = await supabase.from("forum_posts").insert({ user_id: userId, username, title, body, image_url: imageUrl }).select().single();
+  assertUuid(userId, "user id");
+  throttle("forum:post", RATE.post);
+  const row = {
+    user_id: userId,
+    username: sanitizeLine(username, LIMITS.username.max),
+    title: requireText(title, "Title", LIMITS.title),
+    body: requireText(body, "Post", LIMITS.postBody),
+    image_url: imageUrl ? safeHttpUrl(imageUrl) : null,
+  };
+  const { data, error } = await supabase.from("forum_posts").insert(row).select().single();
   if (error) throw error;
   return data;
 }
 
 // Uploads an image file to the "forum-images" storage bucket and returns its public URL.
 export async function uploadForumImage(file, userId) {
-  const ext = file.name.split(".").pop();
-  const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-  const { error } = await supabase.storage.from("forum-images").upload(path, file);
+  assertUuid(userId, "user id");
+  throttle("upload", RATE.upload);
+  const { ext, type } = await validateImageFile(file, { maxBytes: 5 * 1024 * 1024 });
+  const path = `${userId}/${Date.now()}-${crypto.randomUUID()}.${ext}`;
+  const { error } = await supabase.storage.from("forum-images").upload(path, file, { contentType: type });
   if (error) throw error;
   const { data } = supabase.storage.from("forum-images").getPublicUrl(path);
   return data.publicUrl;
@@ -537,7 +603,9 @@ export async function deleteForumPost(id) {
 }
 
 export async function updateForumPost(id, title, body) {
-  const { data, error } = await supabase.from("forum_posts").update({ title, body, edited_at: new Date().toISOString() }).eq("id", id).select().single();
+  assertUuid(id, "post id");
+  throttle("forum:edit", RATE.reply);
+  const { data, error } = await supabase.from("forum_posts").update({ title: requireText(title, "Title", LIMITS.title), body: requireText(body, "Post", LIMITS.postBody), edited_at: new Date().toISOString() }).eq("id", id).select().single();
   if (error) throw error;
   return data;
 }
@@ -549,6 +617,10 @@ export async function fetchForumReplies(postId) {
 }
 
 export async function insertForumReply(postId, userId, username, body, postOwnerId) {
+  assertUuid(userId, "user id");
+  throttle("forum:reply", RATE.reply);
+  body = requireText(body, "Reply", LIMITS.replyBody);
+  username = sanitizeLine(username, LIMITS.username.max);
   const { data, error } = await supabase.from("forum_replies").insert({ post_id: postId, user_id: userId, username, body }).select().single();
   if (error) throw error;
   if (postOwnerId && postOwnerId !== userId) {
@@ -558,6 +630,8 @@ export async function insertForumReply(postId, userId, username, body, postOwner
 }
 
 export async function updateForumReply(id, body) {
+  throttle("forum:edit", RATE.reply);
+  body = requireText(body, "Reply", LIMITS.replyBody);
   const { data, error } = await supabase.from("forum_replies").update({ body, edited_at: new Date().toISOString() }).eq("id", id).select().single();
   if (error) throw error;
   return data;
@@ -592,15 +666,21 @@ export async function isUserBlocked(blockerId, blockedId) {
 }
 
 export async function submitReport(reporterId, targetType, targetId, reason) {
+  assertUuid(reporterId, "user id");
+  throttle("report", RATE.report);
+  targetType = sanitizeLine(targetType, 30);
+  reason = sanitizeText(reason, { max: LIMITS.reportReason });
   const { error } = await supabase.from("reports").insert({ reporter_id: reporterId, target_type: targetType, target_id: targetId, reason });
   if (error) throw error;
 }
 
 /* ---------- notifications (replies & messages) ---------- */
 export async function createNotification(userId, type, fromUserId, fromUsername, extra = {}) {
+  assertUuid(userId, "user id");
+  throttle("notify", { limit: 60, windowMs: 60_000 });
   const { error } = await supabase.from("notifications").insert({
-    user_id: userId, type, from_user_id: fromUserId, from_username: fromUsername,
-    post_id: extra.postId || null, body: extra.body || null,
+    user_id: userId, type: sanitizeLine(type, 30), from_user_id: fromUserId, from_username: sanitizeLine(fromUsername, LIMITS.username.max),
+    post_id: extra.postId || null, body: sanitizeOptional(extra.body, { max: 300 }),
   });
   if (error) throw error;
 }
@@ -641,6 +721,10 @@ export async function fetchChatMessages() {
 }
 
 export async function insertChatMessage(userId, username, body) {
+  assertUuid(userId, "user id");
+  throttle("chat:send", RATE.chat);
+  body = requireText(body, "Message", LIMITS.chatBody);
+  username = sanitizeLine(username, LIMITS.username.max);
   const { data, error } = await supabase
     .from("chat_messages")
     .insert({ user_id: userId, username, body })
@@ -673,6 +757,8 @@ export function subscribeToChatMessages(onInsert, onUpdate) {
 export const CHAT_EDIT_WINDOW_MS = 3 * 60 * 1000;
 
 export async function updateChatMessage(id, body) {
+  throttle("chat:edit", RATE.chat);
+  body = requireText(body, "Message", LIMITS.chatBody);
   const { data, error } = await supabase
     .from("chat_messages")
     .update({ body })
@@ -793,8 +879,10 @@ export function extractMentions(text) {
 }
 
 export async function searchProfilesByUsername(query, limit = 8) {
-  const q = (query || "").trim();
+  throttle("search:users", RATE.search);
+  const q = sanitizeSearchTerm(query);
   if (!q) return [];
+  limit = Math.min(Math.max(Number(limit) || 8, 1), 25);
   const { data, error } = await supabase
     .from("profiles")
     .select("id, username, avatar_url")
@@ -805,8 +893,9 @@ export async function searchProfilesByUsername(query, limit = 8) {
 }
 
 export async function fetchProfilesByUsernames(usernames) {
-  if (!usernames.length) return [];
-  const { data, error } = await supabase.from("profiles").select("id, username").in("username", usernames);
+  const names = (usernames || []).filter((u) => /^[A-Za-z0-9_]{3,20}$/.test(u)).slice(0, 25);
+  if (!names.length) return [];
+  const { data, error } = await supabase.from("profiles").select("id, username").in("username", names);
   if (error) throw error;
   return data;
 }
@@ -842,9 +931,14 @@ export async function setLeaderboardOptIn(userId, optIn) {
 /* ---------- reactions (👍 / 🔥 on posts & replies) ---------- */
 export async function fetchReactions({ postIds = [], replyIds = [] }) {
   if (!postIds.length && !replyIds.length) return [];
+  // IDs are interpolated into a raw PostgREST filter: accept only UUIDs or plain integers.
+  const safeId = (v) => (isUuid(String(v)) || /^\d{1,18}$/.test(String(v)) ? String(v) : null);
+  const pIds = postIds.map(safeId).filter(Boolean);
+  const rIds = replyIds.map(safeId).filter(Boolean);
+  if (!pIds.length && !rIds.length) return [];
   const clauses = [];
-  if (postIds.length) clauses.push(`post_id.in.(${postIds.join(",")})`);
-  if (replyIds.length) clauses.push(`reply_id.in.(${replyIds.join(",")})`);
+  if (pIds.length) clauses.push(`post_id.in.(${pIds.join(",")})`);
+  if (rIds.length) clauses.push(`reply_id.in.(${rIds.join(",")})`);
   const { data, error } = await supabase.from("reactions").select("*").or(clauses.join(","));
   if (error) throw error;
   return data;
@@ -852,6 +946,9 @@ export async function fetchReactions({ postIds = [], replyIds = [] }) {
 
 // Toggles the given emoji reaction for this user on a post or reply. Returns { action: "added" | "removed" }.
 export async function toggleReaction({ postId = null, replyId = null, userId, emoji }) {
+  assertUuid(userId, "user id");
+  throttle("reaction", RATE.social);
+  emoji = validateEnum(emoji, ["👍", "🔥"], "Reaction");
   let existingQuery = supabase.from("reactions").select("id").eq("user_id", userId).eq("emoji", emoji);
   existingQuery = postId ? existingQuery.eq("post_id", postId) : existingQuery.eq("reply_id", replyId);
   const { data: found, error: findErr } = await existingQuery.maybeSingle();
@@ -956,6 +1053,9 @@ export async function fetchMyInviteInfo(userId) {
 }
 
 export async function applyReferralCode(newUserId, code) {
+  assertUuid(newUserId, "user id");
+  code = sanitizeLine(code, 32);
+  if (!/^[A-Za-z0-9_-]{3,32}$/.test(code)) throw new ValidationError("Invalid referral code.");
   if (!code) return;
   const { error } = await supabase.rpc("apply_referral_code", { new_user_id: newUserId, code });
   if (error) throw error;
@@ -1007,13 +1107,13 @@ export async function fetchJournalEntries(userId) {
 export async function upsertJournalEntry(entry, userId) {
   const payload = {
     user_id: userId,
-    period_type: entry.periodType,
-    period_start: entry.periodStart,
-    rating: entry.rating ?? null,
-    went_well: entry.wentWell || "",
-    improve: entry.improve || "",
-    lessons: entry.lessons || "",
-    goals_next: entry.goalsNext || "",
+    period_type: validateEnum(entry.periodType, ["weekly", "monthly"], "Period"),
+    period_start: validateDateString(entry.periodStart, "Period start"),
+    rating: validateNumber(entry.rating ?? null, { min: 1, max: 5, label: "Rating", allowNull: true }),
+    went_well: sanitizeText(entry.wentWell, { max: LIMITS.note }),
+    improve: sanitizeText(entry.improve, { max: LIMITS.note }),
+    lessons: sanitizeText(entry.lessons, { max: LIMITS.note }),
+    goals_next: sanitizeText(entry.goalsNext, { max: LIMITS.note }),
     updated_at: new Date().toISOString(),
   };
   const { data, error } = await supabase
@@ -1075,25 +1175,25 @@ export async function fetchDailyReviewIndex(userId, limit = 60) {
 export async function upsertDailyReview(userId, dateStr, form, status, existingCompletedAt = null) {
   const payload = {
     user_id: userId,
-    review_date: dateStr,
-    status,
+    review_date: validateDateString(dateStr, "Review date"),
+    status: validateEnum(status, ["draft", "completed"], "Status"),
     market_structure: form.marketStructure || null,
     market_bias: form.marketBias || null,
     news_impact: typeof form.newsImpact === "boolean" ? form.newsImpact : null,
-    market_notes: form.marketNotes.trim(),
+    market_notes: sanitizeText(form.marketNotes, { max: LIMITS.note }),
     execution: {
       ...(form.execution || {}),
       [EMOTION_RATINGS_KEY]: Object.fromEntries((form.emotions || []).filter((e) => form.emotionRatings?.[e]).map((e) => [e, form.emotionRatings[e]])),
     },
-    execution_notes: form.executionNotes.trim(),
-    emotions: form.emotions || [],
-    feeling_notes: form.feelingNotes.trim(),
+    execution_notes: sanitizeText(form.executionNotes, { max: LIMITS.note }),
+    emotions: strArray(form.emotions, { maxItems: 20, maxLen: 40 }),
+    feeling_notes: sanitizeText(form.feelingNotes, { max: LIMITS.note }),
     self_execution: form.selfExecution ?? null,
     self_discipline: form.selfDiscipline ?? null,
     self_psychology: form.selfPsychology ?? null,
-    did_well: form.didWell.trim(),
-    did_poorly: form.didPoorly.trim(),
-    improve_tomorrow: form.improveTomorrow.trim(),
+    did_well: sanitizeText(form.didWell, { max: LIMITS.note }),
+    did_poorly: sanitizeText(form.didPoorly, { max: LIMITS.note }),
+    improve_tomorrow: sanitizeText(form.improveTomorrow, { max: LIMITS.note }),
     completed_at: status === "completed" ? (existingCompletedAt || new Date().toISOString()) : null,
     updated_at: new Date().toISOString(),
   };
@@ -1133,13 +1233,14 @@ export async function fetchNotebookNotes(userId) {
 export async function createNotebookNote(note, userId) {
   const payload = {
     user_id: userId,
-    title: note.title || "Untitled note",
-    content: note.content || "",
-    tags: note.tags || [],
+    title: sanitizeLine(note.title, LIMITS.title) || "Untitled note",
+    content: sanitizeText(note.content, { max: LIMITS.note }),
+    tags: strArray(note.tags, { maxItems: 20, maxLen: 40 }),
     pinned: !!note.pinned,
-    color: note.color || "default",
-    category: note.category || "general",
+    color: sanitizeLine(note.color, 20) || "default",
+    category: sanitizeLine(note.category, 40) || "general",
   };
+  throttle("notebook:write", RATE.write);
   const { data, error } = await supabase.from("notebook_notes").insert(payload).select().single();
   if (error) throw error;
   return notebookNoteFromDB(data);
@@ -1147,12 +1248,13 @@ export async function createNotebookNote(note, userId) {
 
 export async function updateNotebookNote(id, patch) {
   const payload = { updated_at: new Date().toISOString() };
-  if (patch.title !== undefined) payload.title = patch.title || "Untitled note";
-  if (patch.content !== undefined) payload.content = patch.content || "";
-  if (patch.tags !== undefined) payload.tags = patch.tags || [];
+  assertUuid(id, "note id");
+  if (patch.title !== undefined) payload.title = sanitizeLine(patch.title, LIMITS.title) || "Untitled note";
+  if (patch.content !== undefined) payload.content = sanitizeText(patch.content, { max: LIMITS.note });
+  if (patch.tags !== undefined) payload.tags = strArray(patch.tags, { maxItems: 20, maxLen: 40 });
   if (patch.pinned !== undefined) payload.pinned = !!patch.pinned;
-  if (patch.color !== undefined) payload.color = patch.color || "default";
-  if (patch.category !== undefined) payload.category = patch.category || "general";
+  if (patch.color !== undefined) payload.color = sanitizeLine(patch.color, 20) || "default";
+  if (patch.category !== undefined) payload.category = sanitizeLine(patch.category, 40) || "general";
   const { data, error } = await supabase.from("notebook_notes").update(payload).eq("id", id).select().single();
   if (error) throw error;
   return notebookNoteFromDB(data);
@@ -1226,16 +1328,19 @@ const goalFromDB = (r) => ({
   createdAt: r.created_at,
 });
 
-const goalToDB = (g, userId) => ({
-  user_id: userId,
-  title: g.title,
-  metric: g.metric,
-  target_value: g.targetValue ?? null,
-  start_date: g.startDate,
-  end_date: g.endDate || null,
-  notes: g.notes || "",
-  status: g.status || "active",
-});
+const goalToDB = (g, userId) => {
+  assertUuid(userId, "user id");
+  return {
+    user_id: userId,
+    title: requireText(g.title, "Goal title", LIMITS.title),
+    metric: sanitizeLine(g.metric, 30),
+    target_value: validateNumber(g.targetValue ?? null, { min: -1e12, max: 1e12, label: "Target", allowNull: true }),
+    start_date: validateDateString(g.startDate, "Start date"),
+    end_date: g.endDate ? validateDateString(g.endDate, "End date") : null,
+    notes: sanitizeText(g.notes, { max: LIMITS.note }),
+    status: validateEnum(g.status || "active", ["active", "completed", "abandoned"], "Status"),
+  };
+};
 
 export async function fetchGoals(userId) {
   const { data, error } = await supabase.from("goals").select("*").eq("user_id", userId).order("created_at", { ascending: false });
@@ -1283,23 +1388,23 @@ const setupFromDB = (r) => ({
 });
 
 const setupToDB = (s, userId) => ({
-  user_id: userId,
-  name: s.name,
-  description: s.description || "",
-  markets: s.markets || [],
-  direction: s.direction || "neutral",
-  htf_timeframe: s.htfTimeframe || "",
-  entry_timeframe: s.entryTimeframe || "",
-  entry_rules: s.entryRules || [],
-  invalidation_rules: s.invalidationRules || [],
-  typical_risk_pct: s.typicalRiskPct === "" || s.typicalRiskPct == null ? null : Number(s.typicalRiskPct),
-  min_rr: s.minRR || "",
-  stop_loss_method: s.stopLossMethod || "",
-  take_profit_method: s.takeProfitMethod || "",
-  max_entries: s.maxEntries === "" || s.maxEntries == null ? null : Number(s.maxEntries),
-  notes: s.notes || "",
-  examples: s.examples || [],
-  status: s.status || "active",
+  user_id: assertUuid(userId, "user id"),
+  name: requireText(s.name, "Setup name", 100),
+  description: sanitizeText(s.description, { max: 2000 }),
+  markets: strArray(s.markets, { maxItems: 30, maxLen: 30 }),
+  direction: sanitizeLine(s.direction || "neutral", 20),
+  htf_timeframe: sanitizeLine(s.htfTimeframe, 20),
+  entry_timeframe: sanitizeLine(s.entryTimeframe, 20),
+  entry_rules: strArray(s.entryRules, { maxItems: 30, maxLen: 300 }),
+  invalidation_rules: strArray(s.invalidationRules, { maxItems: 30, maxLen: 300 }),
+  typical_risk_pct: validateNumber(s.typicalRiskPct, { min: 0, max: 100, label: "Typical risk", allowNull: true }),
+  min_rr: sanitizeLine(s.minRR, 20),
+  stop_loss_method: sanitizeLine(s.stopLossMethod, 200),
+  take_profit_method: sanitizeLine(s.takeProfitMethod, 200),
+  max_entries: validateNumber(s.maxEntries, { min: 0, max: 1000, label: "Max entries", allowNull: true }),
+  notes: sanitizeText(s.notes, { max: LIMITS.note }),
+  examples: imageList(s.examples, 10),
+  status: sanitizeLine(s.status || "active", 20),
 });
 
 export async function fetchSetups(userId) {
@@ -1370,6 +1475,14 @@ export async function fetchBrokerConnections(userId) {
 // HTTPS in this single request and is never persisted client-side or
 // written to any table by this app.
 export async function connectBrokerAccount({ platform, server, login, investorPassword, challengeId }) {
+  throttle("edge:broker", RATE.edge);
+  platform = validateEnum(platform, ["mt4", "mt5"], "Platform");
+  server = requireText(server, "Server", 100);
+  login = requireText(login, "Login", 40);
+  if (!/^[A-Za-z0-9._ -]+$/.test(server)) throw new ValidationError("Server name contains invalid characters.");
+  if (!/^\d{1,20}$/.test(login)) throw new ValidationError("Login must be numeric.");
+  if (typeof investorPassword !== "string" || !investorPassword || investorPassword.length > 128) throw new ValidationError("Enter a valid investor password.");
+  if (challengeId) assertUuid(challengeId, "challenge id");
   const { data, error } = await supabase.functions.invoke("connect-broker", {
     body: { platform, server, login, investorPassword, challengeId },
   });
@@ -1471,6 +1584,7 @@ export async function fetchLandingStats() {
 
 /* ---------- public report card (opt-in, read-only, no auth required) ---------- */
 export async function fetchPublicProfileByUsername(username) {
+  if (!/^[A-Za-z0-9_]{3,20}$/.test(String(username ?? ""))) return null;
   const { data, error } = await supabase.rpc("get_public_profile", { target_username: username });
   if (error) throw error;
   return data?.[0] || null; // null means not found OR not opted in — both look the same to the visitor
@@ -1574,6 +1688,9 @@ export async function fetchSupportMessages(conversationId) {
 }
 
 export async function sendSupportMessage(conversationId, senderId, senderRole, body) {
+  throttle("support:send", RATE.message);
+  senderRole = validateEnum(senderRole, ["user", "admin"], "Role");
+  body = requireText(body, "Message", LIMITS.dmBody);
   const { data, error } = await supabase
     .from("support_messages")
     .insert({ conversation_id: conversationId, sender_id: senderId, sender_role: senderRole, body })

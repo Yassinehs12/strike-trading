@@ -17,6 +17,7 @@
 // enough that hardcoding without checking is asking for a silent failure.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { rateLimit, clientIp, readJson, str, optionalUuid, isUuid, errorResponse } from "../_shared/security.ts";
 
 const METAAPI_TOKEN = Deno.env.get("METAAPI_TOKEN");
 const METAAPI_BASE_URL = "https://mt-provisioning-api-v1.agiliumtrade.ai";
@@ -44,6 +45,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
 
   try {
+    await rateLimit("broker-ip", clientIp(req), 20, 60);
     if (!METAAPI_TOKEN) {
       return json({ error: "METAAPI_TOKEN is not configured on this function." }, 500);
     }
@@ -60,15 +62,14 @@ Deno.serve(async (req) => {
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) return json({ error: "Not authenticated." }, 401);
 
-    const body = await req.json();
-    const { platform, server, login, investorPassword, challengeId } = body;
+    await rateLimit("broker-user", user.id, 5, 600);
 
-    if (!platform || !server || !login || !investorPassword) {
-      return json({ error: "platform, server, login, and investorPassword are all required." }, 400);
-    }
-    if (!["mt4", "mt5"].includes(platform)) {
-      return json({ error: "Only mt4 and mt5 are supported right now." }, 400);
-    }
+    const body = await readJson(req, 4096);
+    const platform = str(body.platform, "platform", { max: 3, pattern: /^mt[45]$/ });
+    const server = str(body.server, "server", { max: 100, pattern: /^[A-Za-z0-9._ -]+$/ });
+    const login = str(body.login, "login", { max: 20, pattern: /^\d+$/ });
+    const investorPassword = str(body.investorPassword, "investorPassword", { max: 128 });
+    const challengeId = optionalUuid(body.challengeId, "challengeId");
 
     // 1) Insert a "pending" row first so the user sees something immediately
     //    and we have a row to update even if MetaApi is slow to respond.
@@ -84,7 +85,7 @@ Deno.serve(async (req) => {
       })
       .select()
       .single();
-    if (insertError) return json({ error: insertError.message }, 500);
+    if (insertError) { console.error(insertError); return json({ error: "Could not save the connection." }, 500); }
 
     // 2) Provision the account with MetaApi. investorPassword is used only
     //    in this outbound request — it is never written to our own tables.
@@ -138,10 +139,10 @@ Deno.serve(async (req) => {
       .eq("id", pending.id)
       .select()
       .single();
-    if (updateError) return json({ error: updateError.message }, 500);
+    if (updateError) { console.error(updateError); return json({ error: "Could not update the connection." }, 500); }
 
     return json({ connection: updated });
   } catch (err) {
-    return json({ error: String(err) }, 500);
+    return errorResponse(err, cors);
   }
 });

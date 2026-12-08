@@ -9,6 +9,7 @@
 // dashboard > Store Settings > IPN secret key)
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { rateLimit, clientIp, HttpError } from "../_shared/security.ts";
 
 function sortKeysDeep(v: unknown): unknown {
   if (Array.isArray(v)) return v.map(sortKeysDeep);
@@ -40,6 +41,10 @@ function timingSafeEqual(a: string, b: string) {
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
+
+  try { await rateLimit("np-webhook", clientIp(req), 120, 60); }
+  catch (e) { if (e instanceof HttpError) return new Response("Too many requests", { status: 429, headers: e.headers }); throw e; }
+  if (Number(req.headers.get("content-length") ?? 0) > 20_000) return new Response("Payload too large", { status: 413 });
 
   const secret = Deno.env.get("NOWPAYMENTS_IPN_SECRET");
   if (!secret) return new Response("IPN secret not configured", { status: 500 });

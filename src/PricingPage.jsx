@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { safeHttpUrl } from "./lib/security";
 import { Check, X as XIcon, Sparkles, Loader2, Lock, BarChart3, Download, Layers, ChevronDown, ArrowRight } from "lucide-react";
 import { supabase } from "./supabaseClient";
 import { isProPlan } from "./lib/plan";
@@ -120,7 +121,9 @@ export default function PricingPage() {
       const { data, error: fnError } = await supabase.functions.invoke("nowpayments-create-invoice", { body: { interval } });
       if (fnError) throw new Error(data?.error || fnError.message);
       if (!data?.url) throw new Error(data?.error || "Could not start checkout.");
-      window.location.href = data.url;
+      const safe = safeHttpUrl(data.url, { allowedHosts: ["nowpayments.io"] });
+      if (!safe) throw new Error("Received an unexpected payment link. Please contact support.");
+      window.location.href = safe;
     } catch (e) {
       setError(e.message || "Something went wrong. Please try again.");
       setBusy(false);

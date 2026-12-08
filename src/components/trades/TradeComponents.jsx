@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { readImageAsDataUrl } from "../../lib/security";
 import {
   Plus, X, Target, XCircle, AlertTriangle, Wallet, ArrowUpRight, ArrowDownRight, Trash2, Banknote, Loader2, Upload, Image as ImageIcon, Pencil, Check, ShieldAlert, Star,
 } from "lucide-react";
@@ -212,9 +213,9 @@ export const LogTradeModal = ({ open, onClose, onCreate, challenges, accounts = 
     const files = Array.from(e.target.files || []).slice(0, MAX_IMAGES - form.screenshots.length);
     e.target.value = ""; // allow re-selecting the same file(s) later
     files.forEach((file) => {
-      const reader = new FileReader();
-      reader.onload = () => setForm((f) => (f.screenshots.length >= MAX_IMAGES ? f : { ...f, screenshots: [...f.screenshots, reader.result] }));
-      reader.readAsDataURL(file);
+      readImageAsDataUrl(file)
+        .then((url) => setForm((f) => (f.screenshots.length >= MAX_IMAGES ? f : { ...f, screenshots: [...f.screenshots, url] })))
+        .catch((err) => setErrors((er) => ({ ...er, screenshots: err.message })));
     });
   };
   const removeImage = (i) => setForm((f) => ({ ...f, screenshots: f.screenshots.filter((_, idx) => idx !== i) }));
@@ -450,12 +451,12 @@ export const TradeDrawer = ({ trade, onClose, onSave, onDelete, session, profile
     const files = Array.from(e.target.files || []).slice(0, MAX_IMAGES - current.length);
     e.target.value = "";
     files.forEach((file) => {
-      const reader = new FileReader();
-      reader.onload = () => setForm((f) => {
-        const list = f.screenshots || [];
-        return list.length >= MAX_IMAGES ? f : { ...f, screenshots: [...list, reader.result] };
-      });
-      reader.readAsDataURL(file);
+      readImageAsDataUrl(file)
+        .then((url) => setForm((f) => {
+          const list = f.screenshots || [];
+          return list.length >= MAX_IMAGES ? f : { ...f, screenshots: [...list, url] };
+        }))
+        .catch((err) => window.alert(err.message));
     });
   };
   const removeImage = (i) => setForm((f) => ({ ...f, screenshots: (f.screenshots || []).filter((_, idx) => idx !== i) }));

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { safeHttpUrl } from "../lib/security";
 import {
   ShieldCheck, Target, AlertTriangle, Wallet, Trash2, Award, Loader2, LogOut, Eye, EyeOff, Check, Ban, Copy, KeyRound, Palette, BellRing, Plug, Share2, RefreshCw,
 } from "lucide-react";
@@ -53,7 +54,9 @@ export const SnapTradeSyncTab = ({ session, toast }) => {
     setConnecting(true);
     try {
       const url = await getSnapTradeConnectUrl();
-      window.open(url, "_blank", "noopener,noreferrer");
+      const safe = safeHttpUrl(url);
+      if (!safe) throw new Error("Received an unexpected connection link.");
+      window.open(safe, "_blank", "noopener,noreferrer");
       toast("Finish connecting your brokerage in the new tab, then hit Sync Now.", "success");
     } catch (err) {
       toast(err.message || "Couldn't start the connection. Try again shortly.", "error");

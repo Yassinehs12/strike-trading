@@ -8,6 +8,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeadersFor, json as jsonBase } from "../_shared/snaptrade.ts";
+import { rateLimit, clientIp, readJson, str, optionalUuid, isUuid, errorResponse } from "../_shared/security.ts";
 
 const PRICES: Record<string, number> = { monthly: 9.99, yearly: 99 };
 
@@ -17,6 +18,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
 
   try {
+    await rateLimit("invoice-ip", clientIp(req), 20, 60);
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_ANON_KEY")!,
@@ -24,9 +26,10 @@ Deno.serve(async (req) => {
     );
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) return json({ error: "Not authenticated." }, 401);
+    await rateLimit("invoice-user", user.id, 5, 600);
 
-    const { interval } = await req.json().catch(() => ({}));
-    const amount = PRICES[interval as string];
+    const { interval } = await readJson(req, 1024).catch(() => ({} as Record<string, unknown>));
+    const amount = typeof interval === "string" && Object.hasOwn(PRICES, interval) ? PRICES[interval] : undefined;
     if (!amount) return json({ error: "Invalid plan interval." }, 400);
 
     const apiKey = Deno.env.get("NOWPAYMENTS_API_KEY");
@@ -55,7 +58,8 @@ Deno.serve(async (req) => {
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || !data.invoice_url) {
-      return json({ error: data?.message || "Could not create the invoice." }, 502);
+      console.error("NOWPayments invoice error:", data?.message);
+      return json({ error: "Could not create the invoice." }, 502);
     }
 
     const { error: insertError } = await admin.from("crypto_payments").insert({
@@ -67,10 +71,10 @@ Deno.serve(async (req) => {
       amount_usd: amount,
       status: "pending",
     });
-    if (insertError) return json({ error: insertError.message }, 500);
+    if (insertError) { console.error(insertError); return json({ error: "Could not record the payment." }, 500); }
 
     return json({ url: data.invoice_url });
   } catch (err) {
-    return json({ error: (err as Error).message || "Unexpected error." }, 500);
+    return errorResponse(err, cors);
   }
 });

@@ -21,6 +21,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { snapTradeRequest, corsHeadersFor, json as jsonBase } from "../_shared/snaptrade.ts";
+import { rateLimit, clientIp, readJson, str, optionalUuid, isUuid, errorResponse } from "../_shared/security.ts";
 
 Deno.serve(async (req) => {
   const cors = corsHeadersFor(req);
@@ -28,6 +29,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
 
   try {
+    await rateLimit("st-connect-ip", clientIp(req), 20, 60);
     const authHeader = req.headers.get("Authorization") ?? "";
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
@@ -47,8 +49,12 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
-    const body = await req.json().catch(() => ({}));
-    const { broker, reconnectAuthorizationId } = body as { broker?: string; reconnectAuthorizationId?: string };
+    await rateLimit("st-connect-user", user.id, 10, 300);
+
+    const body = await readJson(req, 2048).catch(() => ({} as Record<string, unknown>));
+    const broker = body.broker == null || body.broker === "" ? undefined : str(body.broker, "broker", { max: 50, pattern: /^[A-Za-z0-9_-]+$/ });
+    const reconnectAuthorizationId = body.reconnectAuthorizationId == null || body.reconnectAuthorizationId === ""
+      ? undefined : str(body.reconnectAuthorizationId, "reconnectAuthorizationId", { max: 64, pattern: /^[A-Za-z0-9_-]+$/ });
 
     // 1) Look up (or create) this user's SnapTrade registration. The
     //    SnapTrade userId is our Supabase user id — SnapTrade just needs
@@ -59,7 +65,7 @@ Deno.serve(async (req) => {
       .select("snaptrade_user_id, snaptrade_user_secret")
       .eq("user_id", user.id)
       .maybeSingle();
-    if (fetchError) return json({ error: fetchError.message }, 500);
+    if (fetchError) { console.error(fetchError); return json({ error: "Lookup failed." }, 500); }
 
     let snaptradeUserId = existing?.snaptrade_user_id;
     let snaptradeUserSecret = existing?.snaptrade_user_secret;
@@ -98,7 +104,7 @@ Deno.serve(async (req) => {
         snaptrade_user_id: snaptradeUserId,
         snaptrade_user_secret: snaptradeUserSecret,
       });
-      if (insertError) return json({ error: insertError.message }, 500);
+      if (insertError) { console.error(insertError); return json({ error: "Could not save the registration." }, 500); }
     }
 
     // 2) Generate a fresh Connection Portal login link. Each link is
@@ -116,7 +122,6 @@ Deno.serve(async (req) => {
 
     return json({ redirectURI: loginRes.redirectURI });
   } catch (err) {
-    const status = (err as { status?: number })?.status;
-    return json({ error: (err as Error).message || String(err) }, status && status < 500 ? status : 502);
+    return errorResponse(err, cors);
   }
 });

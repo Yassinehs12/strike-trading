@@ -49,6 +49,8 @@
 // later via a CFTC_APP_TOKEN secret + X-App-Token header if CFTC ever
 // rate-limits the anonymous tier).
 
+import { rateLimit, clientIp, errorResponse, HttpError } from "../_shared/security.ts";
+
 const LEGACY_URL = "https://publicreporting.cftc.gov/resource/6dca-aqww.json";
 
 const INSTRUMENTS = [
@@ -167,6 +169,9 @@ let cache: { data: unknown[]; fetchedAt: number; failedIds: string[] } | null = 
 Deno.serve(async (req) => {
   const cors = corsHeadersFor(req);
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+
+  try { await rateLimit("cot", clientIp(req), 60, 60); }
+  catch (e) { return errorResponse(e, cors); }
 
   try {
     const fresh = cache && Date.now() - cache.fetchedAt < CACHE_TTL_MS;

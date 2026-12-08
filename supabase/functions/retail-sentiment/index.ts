@@ -21,6 +21,8 @@
 // Session tokens are also cached (not just the outlook data) so a normal
 // refresh doesn't spend one of the 100 daily calls on login.json too.
 
+import { rateLimit, clientIp, errorResponse, HttpError } from "../_shared/security.ts";
+
 const EMAIL = Deno.env.get("MYFXBOOK_EMAIL");
 const PASSWORD = Deno.env.get("MYFXBOOK_PASSWORD");
 
@@ -88,6 +90,9 @@ async function fetchOutlook(): Promise<OutlookSymbol[]> {
 Deno.serve(async (req) => {
   const cors = corsHeadersFor(req);
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+
+  try { await rateLimit("sentiment", clientIp(req), 60, 60); }
+  catch (e) { return errorResponse(e, cors); }
 
   if (!EMAIL || !PASSWORD) {
     return new Response(

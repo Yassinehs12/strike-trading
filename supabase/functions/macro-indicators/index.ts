@@ -35,6 +35,8 @@
 // key at all, and is fetched independently so a missing/bad FRED key
 // only affects the other two series, not the dollar index.
 
+import { rateLimit, clientIp, errorResponse, HttpError } from "../_shared/security.ts";
+
 const FRED_API_KEY = Deno.env.get("FRED_API_KEY");
 const FRANKFURTER_URL = "https://api.frankfurter.dev/v1";
 const DXY_CURRENCIES = ["EUR", "JPY", "GBP", "CAD", "SEK", "CHF"];
@@ -133,6 +135,9 @@ let cache: { data: unknown[]; fetchedAt: number; failedIds: string[] } | null = 
 Deno.serve(async (req) => {
   const cors = corsHeadersFor(req);
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+
+  try { await rateLimit("macro", clientIp(req), 60, 60); }
+  catch (e) { return errorResponse(e, cors); }
 
   try {
     const fresh = cache && Date.now() - cache.fetchedAt < CACHE_TTL_MS;
