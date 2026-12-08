@@ -22,6 +22,8 @@
 // removed because that URL was a guess (patterned off the confirmed-real
 // thisweek.json) and turned out not to work. Forex Factory only reliably
 // documents/serves the current week via this endpoint.
+import { rateLimit, clientIp, errorResponse, HttpError } from "../_shared/security.ts";
+
 const FF_URLS = [
   "https://nfs.faireconomy.media/ff_calendar_thisweek.json",
 ];
@@ -53,6 +55,9 @@ let cache: { data: unknown[]; fetchedAt: number; failedUrls: string[] } | null =
 Deno.serve(async (req) => {
   const cors = corsHeadersFor(req);
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+
+  try { await rateLimit("econ", clientIp(req), 60, 60); }
+  catch (e) { return errorResponse(e, cors); }
 
   try {
     const fresh = cache && Date.now() - cache.fetchedAt < CACHE_TTL_MS;

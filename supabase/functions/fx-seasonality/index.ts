@@ -19,6 +19,7 @@
 // instance memory for 6h (ECB publishes once per working day). If a refresh
 // fails and an older copy exists it is served with `stale: true`.
 
+import { rateLimit, clientIp, HttpError } from "../_shared/security.ts";
 import { SUPPORTED_CODES, crossSeries, monthEndCloses, parseEcbCsv, type DailyRates } from "../_shared/fx.ts";
 
 const ECB_URL =
@@ -76,11 +77,14 @@ function json(req: Request, body: unknown, status = 200, extra: Record<string, s
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeadersFor(req) });
 
-  const pair = (new URL(req.url).searchParams.get("pair") || "").toUpperCase();
+  try { await rateLimit("fx", clientIp(req), 60, 60); }
+  catch (e) { if (e instanceof HttpError) return json(req, { error: e.message }, e.status, e.headers); throw e; }
+
+  const pair = (new URL(req.url).searchParams.get("pair") || "").toUpperCase().slice(0, 6);
   const base = pair.slice(0, 3);
   const quote = pair.slice(3);
   if (!/^[A-Z]{6}$/.test(pair) || !SUPPORTED_CODES.includes(base) || !SUPPORTED_CODES.includes(quote) || base === quote) {
-    return json(req, { error: `Unsupported pair "${pair}". Supported currencies: ${SUPPORTED_CODES.join(", ")}.` }, 400);
+    return json(req, { error: `Unsupported pair. Supported currencies: ${SUPPORTED_CODES.join(", ")}.` }, 400);
   }
 
   try {
@@ -108,6 +112,7 @@ Deno.serve(async (req) => {
       { "Cache-Control": "public, max-age=1800" },
     );
   } catch (err) {
-    return json(req, { error: `Could not load exchange-rate history from the ECB: ${String((err as Error)?.message || err)}` }, 502);
+    console.error("ECB load failed:", err);
+    return json(req, { error: "Could not load exchange-rate history from the ECB." }, 502);
   }
 });

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { safeHttpUrl } from "./lib/security";
 import { Check, X as XIcon, Sparkles, Loader2, Lock, BarChart3, Download, Layers, ChevronDown, ArrowRight } from "lucide-react";
 import { supabase } from "./supabaseClient";
 import { isProPlan } from "./lib/plan";
@@ -38,6 +39,12 @@ const FREE_LIST = [
   "Community, leaderboard & badges",
   "Public Report Card",
 ];
+const FREE_LOCKED = [
+  "Unlimited trading accounts",
+  "Psychology Report",
+  "Daily Review & Daily Market Plan",
+  "CSV / PDF export",
+];
 const PRO_LIST = [
   "Everything in Free",
   "Unlimited trading accounts",
@@ -71,7 +78,7 @@ const FaqItem = ({ q, a, id }) => {
           <ChevronDown size={16} className={`shrink-0 text-[var(--text-muted)] transition-transform ${open ? "rotate-180" : ""}`} />
         </button>
       </h3>
-      <div id={`faq-${id}`} role="region" hidden={!open} className="pb-4 text-sm text-[var(--text-muted)] leading-relaxed">{a}</div>
+      <div id={`faq-${id}`} role="region" hidden={!open} className="pb-4 text-sm text-[var(--text-tertiary)] leading-relaxed">{a}</div>
     </div>
   );
 };
@@ -120,7 +127,9 @@ export default function PricingPage() {
       const { data, error: fnError } = await supabase.functions.invoke("nowpayments-create-invoice", { body: { interval } });
       if (fnError) throw new Error(data?.error || fnError.message);
       if (!data?.url) throw new Error(data?.error || "Could not start checkout.");
-      window.location.href = data.url;
+      const safe = safeHttpUrl(data.url, { allowedHosts: ["nowpayments.io"] });
+      if (!safe) throw new Error("Received an unexpected payment link. Please contact support.");
+      window.location.href = safe;
     } catch (e) {
       setError(e.message || "Something went wrong. Please try again.");
       setBusy(false);
@@ -157,7 +166,7 @@ export default function PricingPage() {
             <Sparkles size={12} aria-hidden="true" /> Simple pricing
           </span>
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.1] mb-5">Free to start. Upgrade when you're serious.</h1>
-          <p className="text-[var(--text-muted)] text-base leading-relaxed">
+          <p className="text-[var(--text-tertiary)] text-base sm:text-lg leading-relaxed">
             Everything you need to journal, analyze, and improve your trading. Start free and unlock advanced tools when you're ready.
           </p>
         </section>
@@ -196,38 +205,43 @@ export default function PricingPage() {
         <div className="grid md:grid-cols-2 gap-5 max-w-3xl mx-auto mb-16 items-stretch">
           <div className="rounded-2xl border p-6 sm:p-7 flex flex-col transition-colors hover:border-[var(--text-faint)]" style={{ backgroundColor: "var(--card-bg)", borderColor: "var(--card-border)" }}>
             <h2 className="font-bold text-lg mb-1">Free</h2>
-            <p className="text-sm text-[var(--text-muted)] mb-5">Everything you need to start journaling seriously.</p>
-            <div className="text-4xl font-extrabold tracking-tight mb-1">$0</div>
-            <p className="text-xs text-[var(--text-muted)] mb-6">Free forever, plus a 3-day Pro trial when you sign up</p>
+            <p className="text-sm text-[var(--text-tertiary)] mb-6">Everything you need to start journaling seriously.</p>
+            <div className="text-5xl font-extrabold tracking-tight mb-1.5">$0</div>
+            <p className="text-xs text-[var(--text-muted)] mb-7 min-h-[2.25rem]">Free forever, plus a 3-day Pro trial when you sign up</p>
             <button disabled className="w-full bg-[var(--bg-tertiary)] text-[var(--text-secondary)] font-semibold text-sm px-4 py-3 rounded-lg mb-6 cursor-default">
               {alreadyPro ? "Free tier" : "Your current plan"}
             </button>
             <ul className="space-y-3 border-t pt-6" style={{ borderColor: "var(--card-border)" }}>
               {FREE_LIST.map((f) => <ListItem key={f}>{f}</ListItem>)}
+              {FREE_LOCKED.map((f) => (
+                <li key={f} className="flex items-start gap-2.5 text-sm text-[var(--text-faint)]">
+                  <XIcon size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+                  <span><span className="sr-only">Not included: </span>{f}</span>
+                </li>
+              ))}
             </ul>
           </div>
 
           <div className="rounded-2xl border-2 border-[var(--accent)] p-6 sm:p-7 relative flex flex-col shadow-[0_8px_40px_-12px_rgba(139,92,246,0.45)]"
             style={{ backgroundColor: "var(--card-bg)", backgroundImage: "linear-gradient(180deg, var(--accent-soft), transparent 40%)" }}>
             <span className="absolute -top-3 left-6 bg-[var(--accent)] text-white text-[10px] tracking-wider font-bold px-3 py-1 rounded-full">MOST POPULAR</span>
-            <h2 className="font-bold text-lg mb-1">Pro</h2>
-            <p className="text-sm text-[var(--text-muted)] mb-5">For traders running multiple accounts or funded challenges.</p>
-            <div className="mb-4 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-400">
-              <span className="font-semibold">3-day free trial</span> of Pro. Create an account and start it in one click. No card required.
-            </div>
-            <div role="group" aria-label="Billing interval" className="inline-flex self-start rounded-lg p-0.5 mb-5 bg-[var(--bg-tertiary)] text-xs font-semibold">
+            <div className="flex items-center justify-between gap-3 mb-1">
+              <h2 className="font-bold text-lg">Pro</h2>
+            <div role="group" aria-label="Billing interval" className="inline-flex rounded-lg p-0.5 bg-[var(--bg-tertiary)] text-xs font-semibold">
               {["monthly", "yearly"].map((k) => (
                 <button key={k} type="button" aria-pressed={interval === k} onClick={() => setInterval_(k)}
                   className={`px-3.5 py-1.5 rounded-md transition-all capitalize inline-flex items-center gap-1.5 ${focus} ${interval === k ? "bg-[var(--accent)] text-white" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"}`}>
                   {k}
-                  {k === "yearly" && <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${interval === k ? "bg-white/20" : "bg-emerald-500/15 text-emerald-400"}`}>Save 17%</span>}
+                  {k === "yearly" && <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${interval === k ? "bg-white/20" : "bg-emerald-500/15 text-emerald-400"}`}>−17%</span>}
                 </button>
               ))}
             </div>
-            <div className="text-4xl font-extrabold tracking-tight mb-1">
+            </div>
+            <p className="text-sm text-[var(--text-tertiary)] mb-6">For traders running multiple accounts or funded challenges.</p>
+            <div className="text-5xl font-extrabold tracking-tight mb-1.5">
               ${PRICES[interval].amount}<span className="text-sm font-medium text-[var(--text-muted)]">{PRICES[interval].suffix}</span>
             </div>
-            <p className="text-xs text-[var(--text-muted)] mb-6" aria-live="polite">{PRICES[interval].note}</p>
+            <p className="text-xs text-[var(--text-muted)] mb-7 min-h-[2.25rem]" aria-live="polite">{PRICES[interval].note}</p>
             {trialAvailable && (
               <button
                 onClick={startTrial}
@@ -253,7 +267,7 @@ export default function PricingPage() {
             <p className="text-[11px] text-center text-[var(--text-muted)] mb-6">
               Secure crypto checkout via NOWPayments<br />BTC · ETH · USDT and more. One-time payment per period, no auto-renewal.
             </p>
-            <ul className="space-y-3 border-t pt-6 mt-auto" style={{ borderColor: "var(--card-border)" }}>
+            <ul className="space-y-3 border-t pt-6" style={{ borderColor: "var(--card-border)" }}>
               {PRO_LIST.map((f) => <ListItem key={f} accent>{f}</ListItem>)}
             </ul>
           </div>
@@ -266,7 +280,7 @@ export default function PricingPage() {
               <div key={title} className="rounded-xl border p-5 transition-all hover:-translate-y-0.5 hover:border-[var(--accent)]/50" style={{ backgroundColor: "var(--card-bg)", borderColor: "var(--card-border)" }}>
                 <div className="w-9 h-9 rounded-lg bg-[var(--accent)]/12 flex items-center justify-center mb-3"><Icon size={18} className="text-[var(--accent)]" aria-hidden="true" /></div>
                 <h3 className="font-semibold text-sm mb-1">{title}</h3>
-                <p className="text-sm text-[var(--text-muted)] leading-relaxed">{text}</p>
+                <p className="text-sm text-[var(--text-tertiary)] leading-relaxed">{text}</p>
               </div>
             ))}
           </div>

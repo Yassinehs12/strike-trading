@@ -11,9 +11,14 @@ export function downloadBlob(content, filename, type = "text/csv") {
 }
 
 
+// Spreadsheet formula injection (CSV injection): cells starting with = + - @ tab or CR
+// are executed by Excel/Sheets. Prefix with an apostrophe so they stay text.
+// Numbers are untouched (a leading "-" on a number is fine).
+const csvSafe = (v) => (/^[=+\-@\t\r]/.test(v) && Number.isNaN(Number(v)) ? `'${v}` : v);
+
 export function tradesToCSV(trades) {
   const headers = ["Date", "Asset", "Direction", "Entry", "Exit", "Lots", "Fees", "Setup", "Session", "Status", "PnL", "Notes"];
-  const rows = trades.map((t) => [t.date, t.asset, t.direction, t.entry, t.exit, t.lots, t.fees, t.setup, t.session, t.status, t.pnl, `"${(t.notes || "").replace(/"/g, "'")}"`]);
+  const rows = trades.map((t) => [t.date, t.asset, t.direction, t.entry, t.exit, t.lots, t.fees, t.setup, t.session, t.status, t.pnl, `"${(t.notes || "").replace(/"/g, "'")}"`].map((c, i) => (typeof c === "string" && i !== 11 ? csvSafe(c) : c)));
   return [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
 }
 
@@ -60,7 +65,9 @@ export async function tradesToPDF(trades, meta = {}) {
 
 
 export function csvToTrades(csvText) {
+  if (typeof csvText !== "string" || csvText.length > 5_000_000) return { trades: [], errors: ["File is too large (5 MB max)."] };
   const lines = csvText.trim().split(/\r?\n/);
+  if (lines.length > 10001) return { trades: [], errors: ["Too many rows (10,000 max per import)."] };
   if (lines.length < 2) return { trades: [], errors: ["File has no data rows."] };
 
   const splitRow = (line) => {

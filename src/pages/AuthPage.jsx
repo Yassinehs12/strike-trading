@@ -9,6 +9,7 @@ import { LogoFull } from "../Logo";
 import { Card, Field, GlobalStyle } from "../components/ui/Primitives";
 import { inputCls } from "../constants";
 import { usePageMeta } from "../lib/seo";
+import { LIMITS, RATE, throttle, ValidationError, validateEmail, validatePassword, validateUsername, validateAge } from "../lib/security";
 
 export const ProfileSetup = ({ session, onComplete, pendingProfile }) => {
   const [username, setUsername] = useState(pendingProfile?.username || "");
@@ -19,16 +20,9 @@ export const ProfileSetup = ({ session, onComplete, pendingProfile }) => {
 
   const create = async (u, a) => {
     setError("");
-    const cleanUsername = u.trim();
-    if (!/^[a-zA-Z0-9_]{3,20}$/.test(cleanUsername)) {
-      setError("Username must be 3-20 characters: letters, numbers, and underscores only.");
-      return false;
-    }
-    const ageNum = Number(a);
-    if (!a || !Number.isInteger(ageNum) || ageNum < 18 || ageNum > 120) {
-      setError("You must enter a valid age, 18 or older, to use Strike Journal.");
-      return false;
-    }
+    let cleanUsername, ageNum;
+    try { cleanUsername = validateUsername(u); ageNum = validateAge(a); }
+    catch (err) { setError(err.message); return false; }
     setLoading(true);
     try {
       const profile = await createProfile(session.user.id, cleanUsername, ageNum);
@@ -200,8 +194,10 @@ export const AuthPage = ({ onBack }) => {
   const submitForgotPassword = async (e) => {
     e.preventDefault();
     setError(""); setNotice(""); setLoading(true);
-    if (!email) { setError("Enter your email address."); setLoading(false); return; }
-    const { error: err } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+    let cleanEmail;
+    try { cleanEmail = validateEmail(email); throttle("auth:reset", RATE.auth); }
+    catch (v) { setError(v.message); setLoading(false); return; }
+    const { error: err } = await supabase.auth.resetPasswordForEmail(cleanEmail, { redirectTo: window.location.origin });
     setLoading(false);
     if (err) setError(err.message || "Something went wrong sending the reset link. Please try again.");
     else setNotice("Check your email for a password reset link.");
@@ -211,22 +207,21 @@ export const AuthPage = ({ onBack }) => {
     e.preventDefault();
     setError(""); setNotice(""); setLoading(true);
     if (!email || !password) { setError("Enter both email and password."); setLoading(false); return; }
-    if (password.length < 6) { setError("Password must be at least 6 characters."); setLoading(false); return; }
+    let cleanEmail;
+    try {
+      cleanEmail = validateEmail(email);
+      // Strong-password rules only when CREATING a password; sign-in must not
+      // lock out existing users whose passwords predate the policy.
+      if (mode === "signup") validatePassword(password);
+      else if (password.length > LIMITS.passwordMax) throw new ValidationError("Invalid email or password.");
+      throttle(`auth:${mode}`, RATE.auth);
+    } catch (v) { setError(v.message); setLoading(false); return; }
 
     if (mode === "signup") {
       if (!agreed) { setError("Please agree to the Terms of Service and Privacy Policy to create an account."); setLoading(false); return; }
-      const cleanUsername = username.trim();
-      if (!/^[a-zA-Z0-9_]{3,20}$/.test(cleanUsername)) {
-        setError("Username must be 3-20 characters: letters, numbers, and underscores only.");
-        setLoading(false);
-        return;
-      }
-      const ageNum = Number(age);
-      if (!age || !Number.isInteger(ageNum) || ageNum < 18 || ageNum > 120) {
-        setError("You must enter a valid age, 18 or older, to use Strike Journal.");
-        setLoading(false);
-        return;
-      }
+      let cleanUsername, ageNum;
+      try { cleanUsername = validateUsername(username); ageNum = validateAge(age); }
+      catch (v) { setError(v.message); setLoading(false); return; }
       // Stashed as a client-side fallback in case the DB trigger (which
       // creates the profile row from user metadata below) doesn't fire for
       // some reason — but the real source of truth is now the metadata
@@ -237,7 +232,7 @@ export const AuthPage = ({ onBack }) => {
       // actually writes it, so the choice takes effect on this sign-up.
       setKeepSignedIn(keepSignedIn);
       const { data: signUpData, error: err } = await supabase.auth.signUp({
-        email,
+        email: cleanEmail,
         password,
         options: { data: { username: cleanUsername, age: ageNum } },
       });
@@ -256,9 +251,10 @@ export const AuthPage = ({ onBack }) => {
       // Same idea for sign-in: pick the storage target first, then let
       // Supabase persist the session into it.
       setKeepSignedIn(keepSignedIn);
-      const { error: err } = await supabase.auth.signInWithPassword({ email, password });
+      const { error: err } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
       setLoading(false);
-      if (err) setError(err.message || "Something went wrong signing in. Please try again.");
+      // Generic message: don't reveal whether the email exists (account enumeration).
+      if (err) setError(/invalid login|credentials/i.test(err.message || "") ? "Invalid email or password." : (err.message || "Something went wrong signing in. Please try again."));
     }
   };
 
@@ -464,7 +460,7 @@ export const ResetPasswordScreen = ({ onDone }) => {
   const submit = async (e) => {
     e.preventDefault();
     setError("");
-    if (password.length < 6) { setError("Password must be at least 6 characters."); return; }
+    try { validatePassword(password); } catch (v) { setError(v.message); return; }
     if (password !== confirmPassword) { setError("Passwords don't match."); return; }
     setLoading(true);
     const { error: err } = await supabase.auth.updateUser({ password });

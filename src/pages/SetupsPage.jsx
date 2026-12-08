@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { readImageAsDataUrl } from "../lib/security";
 import {
   Crosshair, Plus, Search, TrendingUp, TrendingDown, Minus, X, Pencil, Trash2, Archive, ArchiveRestore,
   CheckCircle2, ChevronUp, ChevronDown, AlertTriangle, Upload, Target, ShieldAlert, Ban,
@@ -195,9 +196,9 @@ const ExamplesUploader = ({ examples, onChange }) => {
     const files = Array.from(e.target.files || []).slice(0, MAX_EXAMPLES - examples.length);
     e.target.value = "";
     files.forEach((file) => {
-      const reader = new FileReader();
-      reader.onload = () => onChange((cur) => (cur.length >= MAX_EXAMPLES ? cur : [...cur, reader.result]));
-      reader.readAsDataURL(file);
+      readImageAsDataUrl(file)
+        .then((url) => onChange((cur) => (cur.length >= MAX_EXAMPLES ? cur : [...cur, url])))
+        .catch((err) => window.alert(err.message));
     });
   };
   const remove = (i) => onChange((cur) => cur.filter((_, idx) => idx !== i));

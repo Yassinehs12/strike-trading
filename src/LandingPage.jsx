@@ -142,11 +142,11 @@ const Hero = ({ onGetStarted, onSignIn, stats }) => (
       <h1 className="lp-rise-2 lp-display text-5xl md:text-7xl font-bold leading-[1.05] mb-6 text-[var(--text-primary)]">
         Trade with data.<br />Not vibes.
       </h1>
-      <p className="lp-rise-2 text-lg md:text-xl text-[var(--text-tertiary)] max-w-2xl mx-auto mb-10 leading-relaxed">
+      <p className="lp-rise-2 text-lg md:text-xl text-[var(--text-secondary)] max-w-2xl mx-auto mb-10 leading-relaxed">
         <span className="lp-gradient-text font-semibold">Strike Journal</span> logs every trade, tracks every prop firm rule in real time, and shows you exactly which setup, session, or emotion is actually costing you money.
       </p>
 
-      <div className="lp-rise-3 flex flex-col sm:flex-row items-center justify-center gap-3 mb-16">
+      <div className="lp-rise-3 flex flex-col sm:flex-row items-center justify-center gap-3 mb-4">
         <button onClick={onGetStarted} className="group flex items-center gap-2 lp-gradient-bg text-white font-bold px-7 py-3.5 rounded-xl shadow-[0_0_40px_-8px_rgba(168,85,247,0.6)] hover:shadow-[0_0_55px_-6px_rgba(168,85,247,0.8)] transition-shadow">
           Start your 3-day free trial <ArrowRight size={18} className="group-hover:translate-x-0.5 transition-transform" />
         </button>
@@ -154,10 +154,11 @@ const Hero = ({ onGetStarted, onSignIn, stats }) => (
           Sign in
         </button>
       </div>
-      <p className="lp-rise-3 -mt-12 mb-16 text-xs text-[var(--text-muted)]">Full Pro access for 3 days, then keep journaling on the free plan. No credit card required.</p>
+      <p className="lp-rise-3 mb-16 text-xs text-[var(--text-muted)]">Full Pro access for 3 days, then keep journaling on the free plan. No credit card required.</p>
 
       <div className="lp-rise-4 relative max-w-3xl mx-auto">
-        <div className="lp-card rounded-2xl p-5 md:p-8">
+        <div className="absolute -inset-x-6 -bottom-8 h-32 bg-[radial-gradient(ellipse_at_center,rgba(168,85,247,0.28),transparent_70%)] blur-2xl pointer-events-none" />
+        <div className="lp-card relative rounded-2xl p-5 md:p-8 text-left">
           <div className="flex items-center justify-between mb-4">
             <span className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--text-muted)]">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 lp-pulse-dot" /> Live account overview
@@ -229,21 +230,107 @@ const ProblemSection = () => (
 
 /* ---------- flagship features (restructured: fewer, bigger, alternating) ---------- */
 
+const Meter = ({ label, value, pct, tone = "bg-emerald-400" }) => (
+  <div>
+    <div className="flex items-baseline justify-between mb-1.5">
+      <span className="text-xs font-semibold text-[var(--text-tertiary)]">{label}</span>
+      <span className="lp-mono text-xs font-bold text-[var(--text-primary)]">{value}</span>
+    </div>
+    <div className="h-2 rounded-full bg-[var(--bg-tertiary)] overflow-hidden">
+      <div className={`h-full rounded-full ${tone}`} style={{ width: `${pct}%` }} />
+    </div>
+  </div>
+);
+
+const VisualShell = ({ icon: Icon, label, live = true, children }) => (
+  <div className="lp-card rounded-2xl p-6 md:p-8 w-full">
+    <div className="flex items-center justify-between mb-6">
+      <span className="flex items-center gap-2 text-xs font-semibold text-[var(--text-secondary)]">
+        <span className="w-7 h-7 rounded-lg bg-[var(--accent-soft)] flex items-center justify-center"><Icon size={14} className="text-[var(--accent)]" /></span>
+        {label}
+      </span>
+      {live && <span className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--text-muted)]"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400 lp-pulse-dot" />Live</span>}
+    </div>
+    {children}
+  </div>
+);
+
+const ComplianceVisual = () => (
+  <VisualShell icon={ShieldCheck} label="Challenge rules">
+    <div className="space-y-5">
+      <Meter label="Daily loss" value="0.6% / 5%" pct={12} />
+      <Meter label="Max drawdown" value="3.2% / 10%" pct={32} />
+      <Meter label="Profit target" value="6.4% / 10%" pct={64} tone="lp-gradient-bg" />
+      <Meter label="Min. trading days" value="5 / 5" pct={100} />
+    </div>
+    <div className="mt-6 pt-4 border-t border-[var(--border-primary)] flex items-center gap-2 text-xs font-semibold text-emerald-400">
+      <CheckCircle2 size={14} /> All rules on track
+    </div>
+  </VisualShell>
+);
+
+const PsychologyVisual = () => {
+  const R = 44, C = 2 * Math.PI * R;
+  return (
+    <VisualShell icon={Brain} label="Discipline score" live={false}>
+      <div className="flex items-center gap-6">
+        <div className="relative shrink-0 w-28 h-28">
+          <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
+            <defs>
+              <linearGradient id="discRing" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#4F7CFF" /><stop offset="100%" stopColor="#F472B6" />
+              </linearGradient>
+            </defs>
+            <circle cx="50" cy="50" r={R} fill="none" stroke="var(--bg-tertiary)" strokeWidth="9" />
+            <circle cx="50" cy="50" r={R} fill="none" stroke="url(#discRing)" strokeWidth="9" strokeLinecap="round" strokeDasharray={`${C * 0.84} ${C}`} />
+          </svg>
+          <div className="absolute inset-0 flex flex-col items-center justify-center">
+            <span className="lp-mono text-3xl font-bold text-[var(--text-primary)] leading-none">84</span>
+            <span className="text-[10px] uppercase tracking-wide text-[var(--text-muted)] font-semibold mt-1">/ 100</span>
+          </div>
+        </div>
+        <div className="flex-1 space-y-4">
+          <Meter label="Checklist followed" value="92%" pct={92} tone="lp-gradient-bg" />
+          <Meter label="Risk sizing" value="88%" pct={88} tone="lp-gradient-bg" />
+          <Meter label="Revenge trades" value="2 / month" pct={18} tone="bg-rose-400" />
+        </div>
+      </div>
+    </VisualShell>
+  );
+};
+
+const RiskVisual = () => (
+  <VisualShell icon={Gauge} label="Max drawdown">
+    <div className="relative w-full max-w-[280px] mx-auto">
+      <svg viewBox="0 0 200 112" className="w-full h-auto">
+        <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="var(--bg-tertiary)" strokeWidth="14" strokeLinecap="round" />
+        <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#34d399" strokeWidth="14" strokeLinecap="round" pathLength="100" strokeDasharray="32 100" />
+      </svg>
+      <div className="absolute inset-x-0 bottom-0 text-center">
+        <div className="lp-mono text-3xl font-bold text-[var(--text-primary)] leading-none">3.2%</div>
+        <div className="text-[11px] text-[var(--text-muted)] font-semibold mt-1.5">of 10% limit</div>
+      </div>
+    </div>
+    <div className="mt-6 pt-4 border-t border-[var(--border-primary)] grid grid-cols-3 text-center text-[11px] font-semibold">
+      <span className="text-emerald-400">Safe · 0–6%</span>
+      <span className="text-amber-400">Warning · 6–9%</span>
+      <span className="text-rose-400">Breach · 10%</span>
+    </div>
+  </VisualShell>
+);
+
 const FLAGSHIP = [
   {
-    tag: "Compliance", icon: ShieldCheck, title: "Live funding challenge tracking",
+    tag: "Compliance", title: "Live funding challenge tracking", Visual: ComplianceVisual,
     desc: "Enter your firm's rules once — daily loss limit, max drawdown, profit target, minimum trading days — and watch compliance update after every single trade, not at the end of the week.",
-    stat: { label: "Daily loss used", value: "12%", color: "text-emerald-400" },
   },
   {
-    tag: "Psychology", icon: Brain, title: "A discipline score, not just a P&L number",
+    tag: "Psychology", title: "A discipline score, not just a P&L number", Visual: PsychologyVisual,
     desc: "Every emotion tag you log feeds a real analysis: which negative states cost you the most, whether you're revenge trading after losses, and how your checklist discipline correlates with results.",
-    stat: { label: "Discipline score", value: "84", color: "lp-gradient-text" },
   },
   {
-    tag: "Risk", icon: Gauge, title: "Risk gauges that warn you before the breach",
+    tag: "Risk", title: "Risk gauges that warn you before the breach", Visual: RiskVisual,
     desc: "Instrument-style gauges show exactly how close you are to a daily or total loss limit — the moment you're at risk, not after you've already blown the evaluation.",
-    stat: { label: "Max drawdown", value: "3.2 / 10%", color: "text-[var(--text-primary)]" },
   },
 ];
 
@@ -253,7 +340,7 @@ const FlagshipSection = () => (
       <div className="max-w-2xl mb-16">
         <h2 className="lp-display text-3xl md:text-4xl font-bold text-[var(--text-primary)] mb-4">Built around the moments that actually break traders.</h2>
       </div>
-      <div className="space-y-20">
+      <div className="space-y-16 md:space-y-24">
         {FLAGSHIP.map((f, i) => (
           <div key={i} className={`grid md:grid-cols-2 gap-10 items-center ${i % 2 === 1 ? "md:[&>*:first-child]:order-2" : ""}`}>
             <div>
@@ -261,13 +348,7 @@ const FlagshipSection = () => (
               <h3 className="lp-display text-2xl md:text-3xl font-bold text-[var(--text-primary)] mt-2 mb-4">{f.title}</h3>
               <p className="text-[var(--text-tertiary)] leading-relaxed">{f.desc}</p>
             </div>
-            <div className="lp-card rounded-2xl p-8 flex flex-col items-center justify-center gap-4 aspect-[4/3]">
-              <f.icon size={40} className="text-[var(--text-faint)]" />
-              <div className="text-center">
-                <div className="text-[11px] uppercase tracking-wide text-[var(--text-muted)] font-semibold">{f.stat.label}</div>
-                <div className={`lp-mono text-4xl font-bold ${f.stat.color}`}>{f.stat.value}</div>
-              </div>
-            </div>
+            <f.Visual />
           </div>
         ))}
       </div>
@@ -292,12 +373,14 @@ const MoreFeaturesSection = () => (
   <section className="py-20 md:py-28 px-4 border-t border-[var(--border-primary)]">
     <div className="max-w-5xl mx-auto">
       <h2 className="lp-display text-2xl md:text-3xl font-bold text-[var(--text-primary)] mb-12">Everything else you'd expect, and then some.</h2>
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {MORE_FEATURES.map((f, i) => (
-          <div key={i} className="lp-card lp-card-hover rounded-xl p-5">
-            <f.icon size={18} className="text-[var(--text-muted)] mb-3" />
+          <div key={i} className="lp-card lp-card-hover rounded-xl p-5 h-full">
+            <div className="w-9 h-9 rounded-lg bg-[var(--accent-soft)] flex items-center justify-center mb-4">
+              <f.icon size={17} className="text-[var(--accent)]" />
+            </div>
             <h3 className="font-semibold text-[var(--text-primary)] text-sm mb-1.5">{f.title}</h3>
-            <p className="text-xs text-[var(--text-muted)] leading-relaxed">{f.desc}</p>
+            <p className="text-[13px] text-[var(--text-tertiary)] leading-relaxed">{f.desc}</p>
           </div>
         ))}
       </div>
@@ -410,7 +493,7 @@ const Nav = ({ onGetStarted, onSignIn }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--border-primary)] bg-[var(--bg-primary)]/85 backdrop-blur-xl">
-      <div className="max-w-6xl mx-auto px-4 flex items-center justify-between h-16">
+      <div className="max-w-5xl mx-auto px-4 flex items-center justify-between h-16">
         <LogoFull size={28} />
         <nav className="hidden md:flex items-center gap-8">
           {NAV_LINKS.map((l) => <a key={l.label} href={l.href} className="text-sm font-medium text-[var(--text-tertiary)] hover:text-[var(--text-primary)] transition-colors">{l.label}</a>)}
@@ -444,7 +527,7 @@ const RESOURCES_LINKS = [
 
 const Footer = () => (
   <footer className="border-t border-[var(--border-primary)] py-14 px-4">
-    <div className="max-w-6xl mx-auto grid sm:grid-cols-2 md:grid-cols-4 gap-10">
+    <div className="max-w-5xl mx-auto grid sm:grid-cols-2 md:grid-cols-4 gap-10">
       <div>
         <LogoFull size={26} />
         <p className="text-sm text-[var(--text-muted)] mt-4 max-w-[220px]">A trading journal and prop firm challenge tracker built for traders who want the data, not the vibes.</p>
@@ -475,7 +558,7 @@ const Footer = () => (
         </ul>
       </div>
     </div>
-    <div className="max-w-6xl mx-auto mt-12 pt-8 border-t border-[var(--border-primary)] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[var(--text-faint)]">
+    <div className="max-w-5xl mx-auto mt-12 pt-8 border-t border-[var(--border-primary)] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[var(--text-faint)]">
       <span>© {new Date().getFullYear()} Strike Journal. All rights reserved.</span>
       <span className="flex items-center gap-1.5"><Lock size={12} /> Your trade data is private by default.</span>
     </div>
