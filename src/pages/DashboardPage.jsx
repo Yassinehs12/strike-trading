@@ -191,14 +191,14 @@ export const WeeklyRecapCard = ({ trades }) => {
 // trade count / avg win-loss beside the Net P&L hero. Deliberately smaller
 // and quieter than the hero card so hierarchy reads instantly.
 const MetricTile = ({ label, value, valueClassName = "text-[var(--text-primary)]", sub, graphic }) => (
-  <Card className="p-3.5 md:p-4 tj-animate-in">
-    <div className="flex items-start justify-between gap-2">
+  <Card className="p-3.5 md:p-4 tj-animate-in flex flex-col justify-between gap-3">
+    <div className="text-[11px] font-medium text-[var(--text-muted)] uppercase tracking-wide">{label}</div>
+    <div className="flex items-end justify-between gap-2">
       <div className="min-w-0">
-        <div className="text-[11px] font-medium text-[var(--text-muted)] uppercase tracking-wide mb-1.5 truncate">{label}</div>
         <div className={`tj-mono text-xl md:text-2xl font-bold leading-none ${valueClassName}`}>{value}</div>
-        {sub && <div className="text-[11px] text-[var(--text-faint)] mt-1.5">{sub}</div>}
+        {sub && <div className="text-[11px] text-[var(--text-faint)] mt-2">{sub}</div>}
       </div>
-      {graphic && <div className="shrink-0">{graphic}</div>}
+      {graphic && <div className="shrink-0 -mb-1">{graphic}</div>}
     </div>
   </Card>
 );
@@ -389,7 +389,22 @@ export const DashboardPage = ({ trades, challenges, onOpenTrade, profile, onLogT
               {isUp ? "+" : ""}{fmtUSD2(kpis.netProfit)}
             </div>
           </div>
-          <div className="relative flex items-center gap-1.5 mt-4 text-xs text-[var(--text-muted)]">
+          {curve.length > 1 && (
+            <div className="relative -mx-1 mt-3 h-14" aria-hidden="true">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={curve} margin={{ top: 4, right: 0, left: 0, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="heroSpark" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor={isUp ? "#10b981" : "#f43f5e"} stopOpacity={0.35} />
+                      <stop offset="100%" stopColor={isUp ? "#10b981" : "#f43f5e"} stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <Area type="monotone" dataKey="equity" stroke={isUp ? "#10b981" : "#f43f5e"} strokeWidth={1.75} fill="url(#heroSpark)" dot={false} isAnimationActive={false} />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+          <div className="relative flex items-center gap-1.5 mt-3 text-xs text-[var(--text-muted)]">
             <span className="px-2 py-0.5 rounded-md bg-[var(--bg-tertiary)] text-[var(--text-tertiary)] font-semibold">All time</span>
             {isUp ? <TrendingUp size={13} className="text-emerald-500" /> : <TrendingDown size={13} className="text-rose-500" />}
             <span className={isUp ? "text-emerald-500 font-semibold" : "text-rose-500 font-semibold"}>{kpis.total ? "Account is net positive" : "No trades yet"}</span>
@@ -399,15 +414,15 @@ export const DashboardPage = ({ trades, challenges, onOpenTrade, profile, onLogT
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
           <MetricTile
             label="Win Rate"
-            value={`${kpis.winRate.toFixed(2)}%`}
+            value={`${kpis.winRate.toFixed(1)}%`}
             sub={`${kpis.wins}W · ${kpis.losses}L · ${kpis.beCount}BE`}
-            graphic={<SemicircleGauge size={64} segments={[{ value: kpis.wins, color: "#10b981" }, { value: kpis.beCount, color: "#3b82f6" }, { value: kpis.losses, color: "#ef4444" }]} />}
+            graphic={<SemicircleGauge size={56} showLegend={false} segments={[{ value: kpis.wins, color: "#10b981" }, { value: kpis.beCount, color: "#3b82f6" }, { value: kpis.losses, color: "#ef4444" }]} />}
           />
           <MetricTile
             label="Profit Factor"
             value={kpis.profitFactor === Infinity ? "∞" : kpis.profitFactor.toFixed(2)}
             sub="Gross profit / gross loss"
-            graphic={<RingGauge size={56} pct={kpis.profitFactor === Infinity ? 1 : kpis.profitFactor / 4} color="#10b981" />}
+            graphic={<RingGauge size={44} pct={kpis.profitFactor === Infinity ? 1 : kpis.profitFactor / 4} color="#10b981" />}
           />
           <MetricTile label="Trades" value={kpis.total} sub="Total logged" />
           <MetricTile
@@ -420,10 +435,6 @@ export const DashboardPage = ({ trades, challenges, onOpenTrade, profile, onLogT
       </div>
 
       <RuleViolationAlerts challenges={challenges} trades={trades} />
-
-      <UpgradeGate profile={profile} feature="Psychology Report" description="Discipline scoring and emotional-pattern breakdowns computed from your trade tags.">
-        <PsychologyReportCard trades={trades} />
-      </UpgradeGate>
 
       {/* ---------- MAIN PERFORMANCE AREA: chart + challenges/quick actions ---------- */}
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 md:gap-6">
@@ -518,8 +529,18 @@ export const DashboardPage = ({ trades, challenges, onOpenTrade, profile, onLogT
             </div>
           </Card>
 
-          <GoalWidgetCard userId={userId} trades={trades} setActive={setActive} />
         </div>
+      </div>
+
+      {/* ---------- COACHING: psychology + insights ---------- */}
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 md:gap-6">
+        <div className="xl:col-span-2 min-w-0">
+        <UpgradeGate profile={profile} feature="Psychology Report" description="Discipline scoring and emotional-pattern breakdowns computed from your trade tags.">
+          <PsychologyReportCard trades={trades} />
+        </UpgradeGate>
+
+        </div>
+        <InsightsCard trades={trades} />
       </div>
 
       {/* ---------- ACTIVITY / SECONDARY INTELLIGENCE ---------- */}
@@ -547,7 +568,8 @@ export const DashboardPage = ({ trades, challenges, onOpenTrade, profile, onLogT
           )}
         </Card>
 
-        <InsightsCard trades={trades} />
+        <GoalWidgetCard userId={userId} trades={trades} setActive={setActive} />
+
       </div>
 
       <CalendarCard trades={trades} onOpenTrade={onOpenTrade} compact showWeeklySummary />

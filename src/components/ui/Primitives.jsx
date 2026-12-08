@@ -223,7 +223,7 @@ const arcPath = (cx, cy, r, startAngle, endAngle) => {
 // colored segments proportional to `segments` values. A number is printed
 // under each segment (matching the win/BE/loss counts under each arc slice
 // in the reference dashboard).
-export const SemicircleGauge = ({ segments, size = 96 }) => {
+export const SemicircleGauge = ({ segments, size = 96, showLegend = true }) => {
   const total = segments.reduce((s, seg) => s + seg.value, 0) || 1;
   const cx = size / 2, cy = size / 2, r = size / 2 - 8, stroke = 8;
   let cum = 0;
@@ -240,11 +240,13 @@ export const SemicircleGauge = ({ segments, size = 96 }) => {
           <path key={i} d={arcPath(cx, cy, r, a.startAngle, a.endAngle)} fill="none" stroke={a.color} strokeWidth={stroke} strokeLinecap="round" />
         ))}
       </svg>
-      <div className="flex items-center gap-3 -mt-1">
-        {segments.map((seg, i) => (
-          <span key={i} className="text-[10px] font-bold" style={{ color: seg.color }}>{seg.value}</span>
-        ))}
-      </div>
+      {showLegend && (
+        <div className="flex items-center gap-3 -mt-1">
+          {segments.map((seg, i) => (
+            <span key={i} className="text-[10px] font-bold" style={{ color: seg.color }}>{seg.value}</span>
+          ))}
+        </div>
+      )}
     </div>
   );
 };
