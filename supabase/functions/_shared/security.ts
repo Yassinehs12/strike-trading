@@ -103,3 +103,16 @@ export function errorResponse(err: unknown, cors: Record<string, string>): Respo
     headers: h,
   });
 }
+
+/**
+ * Server-side Pro gate. Calls public.is_pro() as the signed-in user (so it
+ * cannot be spoofed by the request body) and throws 402 for free accounts.
+ * Requires supabase-migrations/pro_gating.sql.
+ */
+export async function requirePro(
+  supabase: { rpc: (fn: string) => PromiseLike<{ data: unknown; error: unknown }> },
+): Promise<void> {
+  const { data, error } = await supabase.rpc("is_pro");
+  if (error) { console.error("is_pro check failed:", error); throw new HttpError(500, "Could not verify your plan. Please try again."); }
+  if (data !== true) throw new HttpError(402, "This feature requires a Pro plan.");
+}

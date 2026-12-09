@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect, useRef } from "react";
 import {
   BookOpen, Search, ChevronLeft, ChevronRight, Filter, ArrowUpRight, ArrowDownRight, Trash2, Eye, Download, Loader2, Upload, FileText, Lock, ArrowLeftRight, CalendarDays, Plus, Wallet, X, SlidersHorizontal, ChevronDown,
 } from "lucide-react";
-import { AssetOptions, Card, EmptyState, SortHeader, StatusPill, useToast } from "../components/ui/Primitives";
+import { AssetOptions, Card, EmptyState, SortHeader, StatusPill, UpgradeNudge, useToast } from "../components/ui/Primitives";
 import { clamp, fmtUSD2 } from "../lib/format";
 import { AddAccountModal } from "../components/trades/TradeComponents";
 import { csvToTrades, downloadBlob, tradesToCSV, tradesToPDF } from "../lib/csv";
@@ -35,10 +35,10 @@ const fmtDateShort = (iso) => {
   return d.toLocaleDateString("en-US", { day: "2-digit", month: "short" });
 };
 
-const SummaryStat = ({ label, value, tone }) => (
-  <div className="flex items-baseline gap-1.5">
-    <span className="text-[11px] uppercase tracking-wide text-[var(--text-muted)]">{label}</span>
-    <span className={`tj-mono text-sm font-bold ${tone || "text-[var(--text-primary)]"}`}>{value}</span>
+const SummaryStat = ({ label, value, tone, hero }) => (
+  <div className={`px-4 py-3 ${hero ? "bg-gradient-to-br from-[var(--accent)]/10 to-transparent" : ""}`}>
+    <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">{label}</div>
+    <div className={`tj-mono font-bold mt-1 ${hero ? "text-xl" : "text-lg"} ${tone || "text-[var(--text-primary)]"}`}>{value}</div>
   </div>
 );
 
@@ -226,6 +226,7 @@ export const JournalPage = ({ trades, onDelete, onOpenTrade, onImportTrades, pro
   const [accountModalOpen, setAccountModalOpen] = useState(false);
   const importInputRef = useRef(null);
   const toast = useToast();
+  const [nudge, setNudge] = useState(null); // "accounts" | "export" | null
 
   const accountFilteredTrades = useMemo(
     () => (selectedAccountId ? trades.filter((t) => t.accountId === selectedAccountId) : trades),
@@ -276,12 +277,12 @@ export const JournalPage = ({ trades, onDelete, onOpenTrade, onImportTrades, pro
   const selectedAccount = accounts.find((a) => a.id === selectedAccountId) || null;
 
   const exportCSV = () => {
-    if (!isProPlan(profile)) { toast("CSV export is a Pro feature.", "error"); return; }
+    if (!isProPlan(profile)) { setNudge("export"); return; }
     downloadBlob(tradesToCSV(filtered), "trade_journal_export.csv"); toast(`Exported ${filtered.length} trades to CSV`, "info");
   };
 
   const exportPDF = async () => {
-    if (!isProPlan(profile)) { toast("PDF export is a Pro feature.", "error"); return; }
+    if (!isProPlan(profile)) { setNudge("export"); return; }
     setExportingPdf(true);
     try {
       await tradesToPDF(filtered, { username: profile?.username });
@@ -319,10 +320,7 @@ export const JournalPage = ({ trades, onDelete, onOpenTrade, onImportTrades, pro
   };
 
   const openAddAccount = () => {
-    if (accounts.length >= accountLimit) {
-      toast(`You've reached the ${accountLimit}-account limit on your current plan.`, "error");
-      return;
-    }
+    if (accounts.length >= accountLimit) { setNudge("accounts"); return; }
     setAccountModalOpen(true);
   };
 
@@ -332,9 +330,11 @@ export const JournalPage = ({ trades, onDelete, onOpenTrade, onImportTrades, pro
   return (
     <div className="p-4 md:p-6 space-y-4">
       {/* PAGE HEADER */}
-      <div>
-        <h1 className="text-xl md:text-2xl font-bold text-[var(--text-primary)] tracking-tight">Trade Journal</h1>
-        <p className="text-sm text-[var(--text-muted)] mt-0.5">Every trade, documented, searchable, and built for review.</p>
+      <div className="flex items-end justify-between gap-3 flex-wrap">
+        <div>
+          <h1 className="text-xl md:text-2xl font-bold text-[var(--text-primary)] tracking-tight">Trade Journal</h1>
+          <p className="text-sm text-[var(--text-muted)] mt-0.5">Every trade, documented, searchable, and built for review.</p>
+        </div>
       </div>
 
       {/* ACCOUNT SWITCHER */}
@@ -386,16 +386,30 @@ export const JournalPage = ({ trades, onDelete, onOpenTrade, onImportTrades, pro
         </button>
       </div>
       <AddAccountModal open={accountModalOpen} onClose={() => setAccountModalOpen(false)} onSave={onAddAccount} editing={null} />
+      {nudge === "accounts" && (
+        <UpgradeNudge profile={profile} title="Free plan includes 1 trading account" onDismiss={() => setNudge(null)}>
+          Track every prop firm and live account side by side with Pro.
+        </UpgradeNudge>
+      )}
+      {nudge === "export" && (
+        <UpgradeNudge profile={profile} title="CSV and PDF exports are a Pro feature" onDismiss={() => setNudge(null)}>
+          Export your filtered journal for taxes, coaches or prop firm reviews.
+        </UpgradeNudge>
+      )}
 
       {/* JOURNAL SUMMARY */}
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-1">
-        <span className="text-xs font-bold uppercase tracking-wide text-[var(--accent)]">{selectedAccount ? selectedAccount.name : "All Accounts"}</span>
-        <SummaryStat label="Trades" value={kpis.total} />
-        <SummaryStat label="Net P&L" value={`${kpis.netProfit >= 0 ? "+" : ""}${fmtUSD2(kpis.netProfit)}`} tone={kpis.netProfit >= 0 ? "text-emerald-400" : "text-rose-400"} />
-        <SummaryStat label="Win Rate" value={`${kpis.winRate.toFixed(2)}%`} />
-        <SummaryStat label="Profit Factor" value={Number.isFinite(kpis.profitFactor) ? kpis.profitFactor.toFixed(2) : "∞"} />
-        <SummaryStat label="Expectancy" value={`${kpis.expectancy >= 0 ? "+" : ""}${fmtUSD2(kpis.expectancy)}`} tone={kpis.expectancy >= 0 ? "text-emerald-400" : "text-rose-400"} />
-      </div>
+      <Card className="overflow-hidden">
+        <div className="flex items-center justify-between px-4 pt-3">
+          <span className="text-xs font-bold uppercase tracking-wide text-[var(--accent)]">{selectedAccount ? selectedAccount.name : "All Accounts"}</span>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-5 divide-x divide-y sm:divide-y-0 divide-[var(--border-primary)] mt-1">
+          <SummaryStat label="Net P&L" hero value={`${kpis.netProfit >= 0 ? "+" : ""}${fmtUSD2(kpis.netProfit)}`} tone={kpis.netProfit >= 0 ? "text-emerald-400" : "text-rose-400"} />
+          <SummaryStat label="Trades" value={kpis.total} />
+          <SummaryStat label="Win Rate" value={`${kpis.winRate.toFixed(1)}%`} />
+          <SummaryStat label="Profit Factor" value={Number.isFinite(kpis.profitFactor) ? kpis.profitFactor.toFixed(2) : "∞"} />
+          <SummaryStat label="Expectancy" value={`${kpis.expectancy >= 0 ? "+" : ""}${fmtUSD2(kpis.expectancy)}`} tone={kpis.expectancy >= 0 ? "text-emerald-400" : "text-rose-400"} />
+        </div>
+      </Card>
 
       {/* FILTER BAR */}
       <Card className="p-3 md:p-4">
@@ -499,8 +513,8 @@ export const JournalPage = ({ trades, onDelete, onOpenTrade, onImportTrades, pro
                     const isLong = t.direction === "Long";
                     const assetType = ASSET_TYPE_MAP[t.asset];
                     return (
-                      <tr key={t.id} onClick={() => onOpenTrade(t)} className="border-b border-[var(--border-primary)] hover:bg-[var(--bg-secondary)]/40 transition-colors group cursor-pointer">
-                        <td className="px-4 py-2.5 tj-mono text-xs text-[var(--text-tertiary)] whitespace-nowrap">{fmtDateShort(t.date)}</td>
+                      <tr key={t.id} onClick={() => onOpenTrade(t)} className="border-b border-[var(--border-primary)] hover:bg-white/[0.04] transition-colors group cursor-pointer">
+                        <td className="pl-3 pr-4 py-2.5 tj-mono text-xs text-[var(--text-tertiary)] whitespace-nowrap border-l-2" style={{ borderLeftColor: t.pnl > 0 ? "rgba(52,211,153,.7)" : t.pnl < 0 ? "rgba(251,113,133,.7)" : "transparent" }}>{fmtDateShort(t.date)}</td>
                         <td className="px-4 py-2.5">
                           <div className="font-semibold text-[var(--text-primary)] leading-tight">{t.asset}</div>
                           {assetType && <div className="text-[10px] text-[var(--text-faint)] leading-tight">{assetType}</div>}

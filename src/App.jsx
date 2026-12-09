@@ -401,7 +401,7 @@ export default function App() {
 
   const addAccount = async (a) => {
     if (accounts.length >= FREE_ACCOUNT_LIMIT) {
-      addToast(`You've reached the ${FREE_ACCOUNT_LIMIT}-account limit on your current plan.`, "error");
+      addToast(`Free plan includes ${FREE_ACCOUNT_LIMIT} trading account. Upgrade to Pro for unlimited accounts.`, "error");
       return { limitReached: true };
     }
     try {

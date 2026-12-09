@@ -27,7 +27,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { snapTradeRequest, corsHeadersFor, json as jsonBase } from "../_shared/snaptrade.ts";
-import { rateLimit, clientIp, errorResponse, HttpError } from "../_shared/security.ts";
+import { rateLimit, clientIp, errorResponse, HttpError, requirePro } from "../_shared/security.ts";
 
 type Fill = {
   activityId: string;
@@ -55,6 +55,7 @@ Deno.serve(async (req) => {
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) return json({ error: "Not authenticated." }, 401);
     await rateLimit("st-sync-user", user.id, 6, 300); // sync is expensive: 6 per 5 min
+    await requirePro(supabase);
 
     // snaptrade_users has NO row-level-security policies (it holds a
     // bearer credential for the SnapTrade API) — only the service role
