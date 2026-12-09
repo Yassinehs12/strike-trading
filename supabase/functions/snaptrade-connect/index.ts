@@ -21,7 +21,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { snapTradeRequest, corsHeadersFor, json as jsonBase } from "../_shared/snaptrade.ts";
-import { rateLimit, clientIp, readJson, str, optionalUuid, isUuid, errorResponse } from "../_shared/security.ts";
+import { rateLimit, clientIp, readJson, str, optionalUuid, isUuid, errorResponse, requirePro } from "../_shared/security.ts";
 
 Deno.serve(async (req) => {
   const cors = corsHeadersFor(req);
@@ -50,6 +50,7 @@ Deno.serve(async (req) => {
     );
 
     await rateLimit("st-connect-user", user.id, 10, 300);
+    await requirePro(supabase);
 
     const body = await readJson(req, 2048).catch(() => ({} as Record<string, unknown>));
     const broker = body.broker == null || body.broker === "" ? undefined : str(body.broker, "broker", { max: 50, pattern: /^[A-Za-z0-9_-]+$/ });

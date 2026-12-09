@@ -1,7 +1,5 @@
 import React, { useContext } from "react";
-import {
-  X, XCircle, AlertTriangle, Flame, ArrowUpDown, CheckCircle, Info, Lock,
-} from "lucide-react";
+import { X, XCircle, AlertTriangle, Flame, ArrowUpDown, CheckCircle, Info, Lock, Sparkles } from "lucide-react";
 import { clamp } from "../../lib/format";
 import { ASSET_GROUPS } from "../../constants";
 import { isProPlan } from "../../lib/plan";
@@ -100,6 +98,29 @@ export const UpgradeGate = ({ profile, feature, description, children }) => {
   );
 };
 
+
+// Short, in-context "unlock this with Pro" banner shown at the moment a free
+// user hits a limit. Renders nothing for Pro users. Server-side checks
+// (supabase-migrations/pro_gating.sql) are the real enforcement; this is
+// only the friendly explanation.
+export const UpgradeNudge = ({ profile, title, children, onDismiss, className = "" }) => {
+  if (isProPlan(profile)) return null;
+  return (
+    <div
+      role="status"
+      className={`flex items-center gap-3 rounded-xl border px-3.5 py-2.5 ${className}`}
+      style={{ borderColor: "rgba(139,92,246,0.35)", backgroundImage: "linear-gradient(100deg, rgba(79,124,255,0.10), rgba(168,85,247,0.10) 55%, rgba(244,114,182,0.08))" }}
+    >
+      <span className="w-8 h-8 shrink-0 rounded-lg tj-gradient-bg flex items-center justify-center"><Sparkles size={15} className="text-white" /></span>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-semibold text-[var(--text-primary)] leading-tight">{title}</p>
+        {children && <p className="text-xs text-[var(--text-tertiary)] mt-0.5 leading-snug">{children}</p>}
+      </div>
+      <a href="/pricing" className="shrink-0 tj-gradient-bg text-white text-xs font-semibold px-3 py-1.5 rounded-lg hover:opacity-90 transition-opacity">Upgrade</a>
+      {onDismiss && <button onClick={onDismiss} aria-label="Dismiss" className="shrink-0 text-[var(--text-muted)] hover:text-[var(--text-primary)] text-lg leading-none px-1">×</button>}
+    </div>
+  );
+};
 
 export const SectionHeader = ({ title, subtitle, icon, noMargin }) => (
   <div className={noMargin ? "" : "mb-4"}>

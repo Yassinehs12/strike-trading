@@ -17,7 +17,7 @@
 // enough that hardcoding without checking is asking for a silent failure.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { rateLimit, clientIp, readJson, str, optionalUuid, isUuid, errorResponse } from "../_shared/security.ts";
+import { rateLimit, clientIp, readJson, str, optionalUuid, isUuid, errorResponse, requirePro } from "../_shared/security.ts";
 
 const METAAPI_TOKEN = Deno.env.get("METAAPI_TOKEN");
 const METAAPI_BASE_URL = "https://mt-provisioning-api-v1.agiliumtrade.ai";
@@ -63,6 +63,7 @@ Deno.serve(async (req) => {
     if (authError || !user) return json({ error: "Not authenticated." }, 401);
 
     await rateLimit("broker-user", user.id, 5, 600);
+    await requirePro(supabase);
 
     const body = await readJson(req, 4096);
     const platform = str(body.platform, "platform", { max: 3, pattern: /^mt[45]$/ });
