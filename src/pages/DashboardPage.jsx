@@ -11,6 +11,7 @@ import { filterTradesByPeriod, computeInsights } from "../insights";
 import { computeChallengeStats, computeKPIs, computeDrawdownSeries, equityCurve } from "../lib/tradeCalculations";
 import { CalendarCard } from "../pages/JournalPage";
 import { SCORE_RING_COLORS } from "../constants";
+import { OnboardingChecklist } from "../components/ui/OnboardingChecklist";
 import { Card, CustomTooltip, EmptyState, ProgressBar, StatusPill, UpgradeGate, SemicircleGauge, RingGauge } from "../components/ui/Primitives";
 import { fmtUSD, fmtUSD2, isoWeekKey } from "../lib/format";
 import { RuleViolationAlerts } from "../components/trades/TradeComponents";
@@ -335,36 +336,7 @@ export const DashboardPage = ({ trades, challenges, onOpenTrade, profile, onLogT
 
   return (
     <div className="p-4 md:p-6 space-y-5 md:space-y-6">
-      {trades.length === 0 && (
-        <Card className="p-5 md:p-6 relative overflow-hidden">
-          <div className="absolute inset-0 opacity-[0.06] pointer-events-none" style={{ backgroundImage: "radial-gradient(circle at 15% 20%, var(--accent), transparent 55%)" }} />
-          <div className="relative flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
-            <div className="w-11 h-11 rounded-xl bg-[var(--accent)]/15 flex items-center justify-center shrink-0">
-              <Sparkles size={20} className="text-[var(--accent)]" />
-            </div>
-            <div className="flex-1">
-              <h3 className="font-bold text-[var(--text-primary)] mb-1">Welcome{profile?.username ? `, ${profile.username}` : ""} — let's get your first entry in</h3>
-              <p className="text-sm text-[var(--text-muted)]">
-                Log a trade to see your equity curve and analytics come alive, or set up a funding challenge if you're on a prop firm evaluation.
-              </p>
-            </div>
-            <div className="flex flex-col sm:flex-row gap-2 shrink-0">
-              <button
-                onClick={() => onLogTrade && onLogTrade()}
-                className="flex items-center justify-center gap-1.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-semibold text-sm px-4 py-2.5 rounded-lg transition-all active:scale-95"
-              >
-                <Plus size={15} strokeWidth={2.5} /> Log your first trade
-              </button>
-              <button
-                onClick={() => setActive && setActive("challenges")}
-                className="flex items-center justify-center gap-1.5 bg-[var(--bg-tertiary)] hover:bg-[var(--bg-quaternary)] text-[var(--text-primary)] font-semibold text-sm px-4 py-2.5 rounded-lg transition-all active:scale-95"
-              >
-                <ShieldCheck size={15} /> Set up a challenge
-              </button>
-            </div>
-          </div>
-        </Card>
-      )}
+      <OnboardingChecklist userId={userId} username={profile?.username} accounts={accounts} trades={trades} challenges={challenges} onLogTrade={onLogTrade} setActive={setActive} />
 
       <WeeklyRecapCard trades={trades} />
 
