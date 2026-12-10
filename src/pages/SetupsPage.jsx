@@ -60,7 +60,7 @@ const DirectionBadge = ({ direction }) => {
   const m = DIRECTION_META[direction] || DIRECTION_META.neutral;
   const Icon = m.Icon;
   return (
-    <span className={`inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full border ${m.chip}`}>
+    <span className={`inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full border ${m.chip}`}>
       <Icon size={10} /> {m.label}
     </span>
   );
@@ -68,11 +68,11 @@ const DirectionBadge = ({ direction }) => {
 
 const StatusBadge = ({ status }) =>
   status === "archived" ? (
-    <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full border bg-white/5 text-[var(--text-faint)] border-white/10">
+    <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full border bg-white/5 text-[var(--text-faint)] border-white/10">
       <Archive size={10} /> Archived
     </span>
   ) : (
-    <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full border bg-[var(--accent)]/10 text-[var(--accent)] border-[var(--accent)]/25">
+    <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full border bg-[var(--accent)]/10 text-[var(--accent)] border-[var(--accent)]/25">
       Active
     </span>
   );
@@ -154,7 +154,7 @@ const RuleListEditor = ({ rules, onChange, addLabel, allowRequired }) => {
                   type="button"
                   onClick={() => toggleRequired(r.id)}
                   title="Toggle required"
-                  className={`text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded border shrink-0 transition-colors ${
+                  className={`text-[11px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded border shrink-0 transition-colors ${
                     r.required ? "bg-[var(--accent)]/10 text-[var(--accent)] border-[var(--accent)]/30" : "bg-transparent text-[var(--text-faint)] border-white/10"
                   }`}
                 >
@@ -409,7 +409,7 @@ const SetupCard = ({ setup, trades, onView, onEdit, onDelete, onToggleArchive })
 
 const PerfTile = ({ label, value }) => (
   <div className="bg-[var(--bg-primary)] border border-white/10 rounded-lg px-3 py-2.5">
-    <div className="text-[10px] text-[var(--text-muted)] uppercase tracking-wide">{label}</div>
+    <div className="text-[11px] text-[var(--text-muted)] uppercase tracking-wide">{label}</div>
     <div className="tj-mono text-sm font-semibold text-[var(--text-primary)] mt-0.5">{value}</div>
   </div>
 );
@@ -441,7 +441,7 @@ const SetupDetail = ({ setup, trades, onEdit, onClose }) => {
             {setup.entryRules.map((r) => (
               <div key={r.id} className="flex items-start gap-2 text-sm text-[var(--text-primary)]">
                 <CheckCircle2 size={15} className="text-emerald-400 shrink-0 mt-0.5" />
-                <span>{r.text}{r.required && <span className="text-[10px] font-bold text-[var(--accent)] ml-1.5 align-middle">REQUIRED</span>}</span>
+                <span>{r.text}{r.required && <span className="text-[11px] font-bold text-[var(--accent)] ml-1.5 align-middle">REQUIRED</span>}</span>
               </div>
             ))}
           </div>
@@ -521,9 +521,9 @@ const SetupDetail = ({ setup, trades, onEdit, onClose }) => {
 
 const OverviewStat = ({ label, value, sub }) => (
   <div className="px-4 py-3 md:px-5">
-    <div className="text-[10px] font-medium text-[var(--text-muted)] uppercase tracking-wide">{label}</div>
+    <div className="text-[11px] font-medium text-[var(--text-muted)] uppercase tracking-wide">{label}</div>
     <div className="tj-mono text-base font-bold text-[var(--text-primary)] leading-tight mt-0.5">{value}</div>
-    {sub && <div className="text-[10px] text-[var(--text-faint)] mt-0.5 truncate">{sub}</div>}
+    {sub && <div className="text-[11px] text-[var(--text-faint)] mt-0.5 truncate">{sub}</div>}
   </div>
 );
 
@@ -606,7 +606,7 @@ export const SetupsPage = ({ setups, trades, onCreate, onUpdate, onDelete, onTog
           <h1 className="text-lg font-bold text-[var(--text-primary)]">Trading Setups</h1>
           <p className="text-sm text-[var(--text-muted)] mt-0.5">Build, organize, and improve your trading setups.</p>
         </div>
-        <button onClick={openCreate} className="flex items-center gap-1.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-inverse)] font-semibold text-sm px-3.5 py-2 rounded-lg transition-all active:scale-95">
+        <button onClick={openCreate} className="flex items-center gap-1.5 tj-gradient-bg hover:opacity-90 text-[var(--text-inverse)] font-semibold text-sm px-3.5 py-2 rounded-lg transition-all active:scale-95">
           <Plus size={16} strokeWidth={2.5} /> New Setup
         </button>
       </div>
@@ -620,7 +620,7 @@ export const SetupsPage = ({ setups, trades, onCreate, onUpdate, onDelete, onTog
             title="Your setups are where your trading rules live."
             sub="Create your first setup to document exactly what you look for before entering a trade."
             action={
-              <button onClick={openCreate} className="mt-4 flex items-center gap-1.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-inverse)] font-semibold text-sm px-4 py-2 rounded-lg transition-all active:scale-95">
+              <button onClick={openCreate} className="mt-4 flex items-center gap-1.5 tj-gradient-bg hover:opacity-90 text-[var(--text-inverse)] font-semibold text-sm px-4 py-2 rounded-lg transition-all active:scale-95">
                 <Plus size={15} strokeWidth={2.5} /> Create Your First Setup
               </button>
             }

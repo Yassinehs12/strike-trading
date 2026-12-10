@@ -256,8 +256,8 @@ export const SeasonalityPage = ({ fetchData = fetchFxSeasonality, now = () => ne
                                 style={{ backgroundColor: heatColor(c.ret, heat.scale) }}
                               >
                                 {c.ret > 0 ? "+" : ""}{c.ret.toFixed(2)}
-                                {mtd && <span className="block text-[8px] uppercase tracking-wide text-[var(--text-muted)] leading-none mt-0.5">Month to date</span>}
-                                {partial && <span className="block text-[8px] uppercase tracking-wide text-[var(--text-muted)] leading-none mt-0.5">Incomplete</span>}
+                                {mtd && <span className="block text-[11px] uppercase tracking-wide text-[var(--text-muted)] leading-none mt-0.5">Month to date</span>}
+                                {partial && <span className="block text-[11px] uppercase tracking-wide text-[var(--text-muted)] leading-none mt-0.5">Incomplete</span>}
                               </td>
                             );
                           })}

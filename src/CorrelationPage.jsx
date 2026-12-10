@@ -127,7 +127,7 @@ export default function CorrelationPage() {
           </div>
         ) : (
           <div className="overflow-x-auto -mx-1">
-            <table className="w-full text-[10px] border-separate" style={{ borderSpacing: 2 }}>
+            <table className="w-full text-[11px] border-separate" style={{ borderSpacing: 2 }}>
               <thead>
                 <tr>
                   <th className="w-16" />

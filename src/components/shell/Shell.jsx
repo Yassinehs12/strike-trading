@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { ListSkeleton } from "../ui/Primitives";
 import {
   Plus, Activity, Menu, Loader2, LogOut, UserCircle, Bell, Check, Palette, CheckCheck, UserPlus, Megaphone, Inbox, ChevronDown,
 } from "lucide-react";
@@ -76,7 +77,7 @@ export const Sidebar = ({ active, setActive, mobileOpen, setMobileOpen, user, pr
               <button
                 type="button"
                 onClick={() => toggleGroup(group.label)}
-                className="group w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[11.5px] font-bold uppercase tracking-wider transition-colors
+                className="group w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors
                   text-[var(--text-faint)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)]"
               >
                 {GroupIcon && (
@@ -97,13 +98,13 @@ export const Sidebar = ({ active, setActive, mobileOpen, setMobileOpen, user, pr
                     const badgeCount = item.id === "messages" ? unreadMessages : 0;
                     return (
                       <button key={item.id} onClick={() => { setActive(item.id); setMobileOpen(false); }}
-                        className={`relative w-full flex items-center gap-2.5 pl-3.5 pr-3 py-2 rounded-lg text-[13.5px] font-medium transition-colors
+                        className={`relative w-full flex items-center gap-2.5 pl-3.5 pr-3 py-2 rounded-lg text-sm font-medium transition-colors
                           ${isActive ? "bg-[var(--accent-soft)] text-[var(--accent)]" : "text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]"}`}>
                         {isActive && <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-full tj-gradient-bg" />}
                         <Icon size={16} strokeWidth={isActive ? 2.25 : 2} className="shrink-0" />
                         <span className="flex-1 text-left truncate">{item.label}</span>
                         {badgeCount > 0 && (
-                          <span className="bg-rose-500 text-white text-[10px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1 shrink-0">
+                          <span className="bg-rose-500 text-white text-[11px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1 shrink-0">
                             {badgeCount > 99 ? "99+" : badgeCount}
                           </span>
                         )}
@@ -250,7 +251,7 @@ export const NotificationBell = ({ session, profile, setActive }) => {
       <button onClick={() => setOpen((o) => !o)} className="relative text-[var(--text-tertiary)] hover:text-[var(--text-primary)] transition-colors p-1.5 rounded-lg hover:bg-[var(--bg-tertiary)]">
         <Bell size={20} />
         {totalBadge > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 bg-rose-500 text-white text-[10px] font-bold rounded-full min-w-[16px] h-4 flex items-center justify-center px-1 ring-2 ring-[var(--bg-primary)]">
+          <span className="absolute -top-0.5 -right-0.5 bg-rose-500 text-white text-[11px] font-bold rounded-full min-w-[16px] h-4 flex items-center justify-center px-1 ring-2 ring-[var(--bg-primary)]">
             {totalBadge > 9 ? "9+" : totalBadge}
           </span>
         )}
@@ -280,7 +281,7 @@ export const NotificationBell = ({ session, profile, setActive }) => {
           </div>
           <div className="max-h-80 overflow-y-auto">
             {loading ? (
-              <div className="flex justify-center py-10"><Loader2 size={16} className="text-[var(--accent)] animate-spin" /></div>
+              <ListSkeleton rows={5} />
             ) : tab === "requests" ? (
               requests.length === 0 ? (
                 <div className="flex flex-col items-center text-center py-10 px-6">

@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import { fetchMarketPlan, fetchMarketPlanHistory, saveMarketPlan } from "./db";
 import { todayISO, shiftDateStr } from "./lib/format";
-import { EmptyState } from "./components/ui/Primitives";
+import { EmptyState, ListSkeleton } from "./components/ui/Primitives";
 
 // Section labels mirror PRE_MARKET_CHECKLIST_ITEMS in constants.js so the
 // journal habit and the dashboard checklist reinforce the same categories.
@@ -250,7 +250,7 @@ function SectionEditor({ section, value, onChange, filled, readOnly, autoFocus, 
             <Icon size={13} />
           </div>
           <div className="min-w-0">
-            <h3 className="text-[13px] font-semibold text-[var(--text-primary)] leading-tight">{section.label}</h3>
+            <h3 className="text-sm font-semibold text-[var(--text-primary)] leading-tight">{section.label}</h3>
             <p className="text-[11px] text-[var(--text-faint)] mt-0.5 leading-snug">{section.prompt}</p>
           </div>
         </div>
@@ -296,12 +296,12 @@ function SectionEditor({ section, value, onChange, filled, readOnly, autoFocus, 
           autoFocus={autoFocus}
           placeholder={readOnly ? "Nothing written here." : section.placeholder}
           rows={1}
-          className="w-full bg-transparent outline-none resize-none px-3.5 py-2.5 text-[13px] leading-[1.7] text-[var(--text-primary)] placeholder-zinc-600 tj-scrollbar"
+          className="w-full bg-transparent outline-none resize-none px-3.5 py-2.5 text-sm leading-[1.7] text-[var(--text-primary)] placeholder-zinc-600 tj-scrollbar"
         />
       </div>
 
       {section.variant === "checklist" && value.trim() && (
-        <p className="text-[10px] text-[var(--text-faint)] mt-1.5 flex items-center gap-1">
+        <p className="text-[11px] text-[var(--text-faint)] mt-1.5 flex items-center gap-1">
           <ShieldAlert size={10} className="text-amber-400/70" /> Treat this as a hard no — if it's true, stand down.
         </p>
       )}
@@ -404,7 +404,7 @@ export default function MarketPlanPage({ session, toast, setups = [] }) {
               </div>
               <div>
                 <div className="flex items-center gap-1">
-                  <h1 className="font-bold text-[var(--text-primary)] text-[15px] leading-none">Daily Market Plan</h1>
+                  <h1 className="font-bold text-[var(--text-primary)] text-base leading-none">Daily Market Plan</h1>
                 </div>
                 <div className="flex items-center gap-1 mt-1">
                   <button onClick={goToPrevDay} title="Previous day"
@@ -537,12 +537,12 @@ export default function MarketPlanPage({ session, toast, setups = [] }) {
           <History size={13} className="text-[var(--accent)]" />
           <span className="text-xs font-semibold uppercase tracking-wide text-[var(--text-tertiary)]">Past plans</span>
           {!historyLoading && history.length > 0 && (
-            <span className="ml-auto text-[10px] tj-mono text-[var(--text-faint)]">{history.length}</span>
+            <span className="ml-auto text-[11px] tj-mono text-[var(--text-faint)]">{history.length}</span>
           )}
         </div>
         <div className="flex-1 overflow-y-auto tj-scrollbar">
           {historyLoading && (
-            <div className="flex justify-center py-10"><Loader2 size={16} className="text-[var(--accent)] animate-spin" /></div>
+            <ListSkeleton rows={5} />
           )}
           {!historyLoading && history.length === 0 && (
             <EmptyState
@@ -586,16 +586,16 @@ export default function MarketPlanPage({ session, toast, setups = [] }) {
                         {formatDateLabel(p.planDate, today)}
                       </span>
                       {isPlanToday && !active && (
-                        <span className="text-[9px] font-bold uppercase tracking-wide text-[var(--accent)]">Today</span>
+                        <span className="text-[11px] font-bold uppercase tracking-wide text-[var(--accent)]">Today</span>
                       )}
                       {planBias && (
-                        <span className={`flex items-center gap-0.5 text-[9px] font-semibold uppercase ${BIAS_META[planBias].color}`}>
+                        <span className={`flex items-center gap-0.5 text-[11px] font-semibold uppercase ${BIAS_META[planBias].color}`}>
                           {React.createElement(BIAS_META[planBias].icon, { size: 9 })}
                           {planBias}
                         </span>
                       )}
                       <span
-                        className={`ml-auto text-[9px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-full ${
+                        className={`ml-auto text-[11px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-full ${
                           planComplete
                             ? "bg-emerald-500/10 text-emerald-400"
                             : planFilled > 0

@@ -11,6 +11,7 @@ import { filterTradesByPeriod, computeInsights } from "../insights";
 import { computeChallengeStats, computeKPIs, computeDrawdownSeries, equityCurve } from "../lib/tradeCalculations";
 import { CalendarCard } from "../pages/JournalPage";
 import { SCORE_RING_COLORS } from "../constants";
+import { MetricTile } from "../components/ui/Primitives";
 import { OnboardingChecklist } from "../components/ui/OnboardingChecklist";
 import { Card, CustomTooltip, EmptyState, ProgressBar, StatusPill, UpgradeGate, SemicircleGauge, RingGauge } from "../components/ui/Primitives";
 import { fmtUSD, fmtUSD2, isoWeekKey } from "../lib/format";
@@ -191,19 +192,6 @@ export const WeeklyRecapCard = ({ trades }) => {
 // Compact secondary-tier metric tile — used for win rate / profit factor /
 // trade count / avg win-loss beside the Net P&L hero. Deliberately smaller
 // and quieter than the hero card so hierarchy reads instantly.
-const MetricTile = ({ label, value, valueClassName = "text-[var(--text-primary)]", sub, graphic }) => (
-  <Card className="p-3.5 md:p-4 tj-animate-in flex flex-col justify-between gap-3">
-    <div className="text-[11px] font-medium text-[var(--text-muted)] uppercase tracking-wide">{label}</div>
-    <div className="flex items-end justify-between gap-2">
-      <div className="min-w-0">
-        <div className={`tj-mono text-xl md:text-2xl font-bold leading-none ${valueClassName}`}>{value}</div>
-        {sub && <div className="text-[11px] text-[var(--text-faint)] mt-2">{sub}</div>}
-      </div>
-      {graphic && <div className="shrink-0 -mb-1">{graphic}</div>}
-    </div>
-  </Card>
-);
-
 const QuickAction = ({ icon: Icon, label, onClick }) => (
   <button
     onClick={onClick}
@@ -355,7 +343,7 @@ export const DashboardPage = ({ trades, challenges, onOpenTrade, profile, onLogT
           <div className="relative">
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wide">Net P&amp;L</span>
-              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[var(--bg-tertiary)] text-[var(--text-faint)]">{kpis.total} trades</span>
+              <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-[var(--bg-tertiary)] text-[var(--text-faint)]">{kpis.total} trades</span>
             </div>
             <div className={`tj-mono text-3xl md:text-4xl font-extrabold leading-none ${isUp ? "text-emerald-500" : "text-rose-500"}`}>
               {isUp ? "+" : ""}{fmtUSD2(kpis.netProfit)}

@@ -4,7 +4,7 @@ import { ShieldCheck } from "lucide-react";
 // Small inline badge marking a user as an admin. Drop next to any username.
 export default function AdminBadge({ size = "xs", className = "" }) {
   const sizes = {
-    xs: "text-[10px] px-1.5 py-0.5 gap-0.5",
+    xs: "text-[11px] px-1.5 py-0.5 gap-0.5",
     sm: "text-xs px-2 py-0.5 gap-1",
   };
   const iconSizes = { xs: 10, sm: 12 };

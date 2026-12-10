@@ -10,7 +10,7 @@ import { fmtUSD2, fmtHold } from "../lib/format";
 import { PIE_COLORS, SESSIONS } from "../constants";
 import { computeKPIs, computeStreaks, computeDrawdownRecovery, computeSetupPerformance, computeDayWinStats, computeDrawdownSeries, equityCurve } from "../lib/tradeCalculations";
 import { AccountsBar } from "../components/trades/TradeComponents";
-import { Card, CustomTooltip, EmptyState, KPICard, SemicircleGauge, RingGauge } from "../components/ui/Primitives";
+import { Card, CustomTooltip, EmptyState, KPICard, MetricTile, Segmented, SemicircleGauge, RingGauge } from "../components/ui/Primitives";
 
 const RANGES = [
   { id: "all", label: "All" },
@@ -107,82 +107,42 @@ export const AnalyticsPage = ({ trades: allTrades, accounts = [], onAddAccount, 
       {/* ---------- KPI row: net P&L + gauges (win %, profit factor, day win %, avg win/loss) ---------- */}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h2 className="font-bold text-[var(--text-primary)] text-base">Performance Dashboard</h2>
+          <h2 className="font-bold text-[var(--text-primary)] text-lg tracking-tight">Overview</h2>
           <p className="text-xs text-[var(--text-muted)] mt-0.5">{selectedAccountId ? accounts.find((a) => a.id === selectedAccountId)?.name : "All accounts"}</p>
         </div>
-        <div className="flex items-center gap-1 bg-[var(--bg-tertiary)] border border-[var(--border-primary)] rounded-lg p-1">
-          {RANGES.map((r) => (
-            <button
-              key={r.id}
-              onClick={() => setRange(r.id)}
-              className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors ${
-                range === r.id ? "bg-[var(--accent)] text-[var(--text-inverse)]" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-              }`}
-            >
-              {r.label}
-            </button>
-          ))}
-        </div>
+        <Segmented options={RANGES} value={range} onChange={setRange} />
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 md:gap-4">
-        <Card className="p-4 tj-animate-in">
-          <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-muted)] mb-1">
-            Net P&amp;L <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[var(--bg-tertiary)] text-[var(--text-faint)]">{rangedKpis.total}</span>
-          </div>
-          <div className={`tj-mono text-2xl font-bold ${netProfitRanged >= 0 ? "text-emerald-500" : "text-rose-500"}`}>{fmtUSD2(netProfitRanged)}</div>
-        </Card>
-
-        <Card className="p-4 tj-animate-in flex items-center justify-between gap-2">
-          <div>
-            <div className="text-xs font-medium text-[var(--text-muted)] mb-1">Trade win %</div>
-            <div className="tj-mono text-2xl font-bold text-[var(--text-primary)]">{rangedKpis.winRate.toFixed(2)}%</div>
-          </div>
-          <SemicircleGauge
-            size={84}
-            segments={[
-              { value: wins, color: "#10b981" },
-              { value: beCount, color: "#3b82f6" },
-              { value: losses, color: "#ef4444" },
-            ]}
-          />
-        </Card>
-
-        <Card className="p-4 tj-animate-in flex items-center justify-between gap-2">
-          <div>
-            <div className="text-xs font-medium text-[var(--text-muted)] mb-1">Profit factor</div>
-            <div className="tj-mono text-2xl font-bold text-[var(--text-primary)]">{rangedKpis.profitFactor === Infinity ? "∞" : rangedKpis.profitFactor.toFixed(2)}</div>
-          </div>
-          <RingGauge pct={rangedKpis.profitFactor === Infinity ? 1 : rangedKpis.profitFactor / 4} color="#10b981" />
-        </Card>
-
-        <Card className="p-4 tj-animate-in flex items-center justify-between gap-2">
-          <div>
-            <div className="text-xs font-medium text-[var(--text-muted)] mb-1">Day win %</div>
-            <div className="tj-mono text-2xl font-bold text-[var(--text-primary)]">{dayStats.dayWinPct.toFixed(2)}%</div>
-          </div>
-          <SemicircleGauge
-            size={84}
-            segments={[
-              { value: dayStats.winDays, color: "#10b981" },
-              { value: dayStats.beDays, color: "#3b82f6" },
-              { value: dayStats.loseDays, color: "#ef4444" },
-            ]}
-          />
-        </Card>
-
-        <Card className="p-4 tj-animate-in">
-          <div className="text-xs font-medium text-[var(--text-muted)] mb-1">Avg win/loss trade</div>
-          <div className="tj-mono text-2xl font-bold text-[var(--text-primary)] mb-3">{rangedKpis.avgLoss ? (rangedKpis.avgWin / rangedKpis.avgLoss).toFixed(2) : "—"}</div>
-          <div className="flex rounded-full overflow-hidden h-2 bg-[var(--bg-tertiary)]">
-            <div className="bg-emerald-500 h-full" style={{ width: `${rangedKpis.avgWin + rangedKpis.avgLoss ? (rangedKpis.avgWin / (rangedKpis.avgWin + rangedKpis.avgLoss)) * 100 : 50}%` }} />
-            <div className="bg-rose-500 h-full flex-1" />
-          </div>
-          <div className="flex justify-between text-[11px] font-semibold mt-1.5">
-            <span className="text-emerald-500">{fmtUSD2(rangedKpis.avgWin)}</span>
-            <span className="text-rose-500">-{fmtUSD2(rangedKpis.avgLoss)}</span>
-          </div>
-        </Card>
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 md:gap-4">
+        <MetricTile
+          label="Net P&L"
+          value={fmtUSD2(netProfitRanged)}
+          valueClassName={netProfitRanged >= 0 ? "text-emerald-400" : "text-rose-400"}
+          sub={`${rangedKpis.total} trades`}
+        />
+        <MetricTile
+          label="Trade win %"
+          value={`${rangedKpis.winRate.toFixed(1)}%`}
+          sub={`${wins}W · ${beCount}BE · ${losses}L`}
+          graphic={<SemicircleGauge size={56} showLegend={false} segments={[{ value: wins, color: "#10b981" }, { value: beCount, color: "#3b82f6" }, { value: losses, color: "#ef4444" }]} />}
+        />
+        <MetricTile
+          label="Profit factor"
+          value={rangedKpis.profitFactor === Infinity ? "∞" : rangedKpis.profitFactor.toFixed(2)}
+          sub="Gross profit / gross loss"
+          graphic={<RingGauge size={44} pct={rangedKpis.profitFactor === Infinity ? 1 : rangedKpis.profitFactor / 4} color="#10b981" />}
+        />
+        <MetricTile
+          label="Day win %"
+          value={`${dayStats.dayWinPct.toFixed(1)}%`}
+          sub={`${dayStats.winDays}W · ${dayStats.beDays}BE · ${dayStats.loseDays}L days`}
+          graphic={<SemicircleGauge size={56} showLegend={false} segments={[{ value: dayStats.winDays, color: "#10b981" }, { value: dayStats.beDays, color: "#3b82f6" }, { value: dayStats.loseDays, color: "#ef4444" }]} />}
+        />
+        <MetricTile
+          label="Avg win / loss"
+          value={rangedKpis.avgLoss ? `${(rangedKpis.avgWin / rangedKpis.avgLoss).toFixed(2)}×` : "—"}
+          sub={<span><span className="text-emerald-500 font-semibold">{fmtUSD2(rangedKpis.avgWin)}</span> <span className="text-[var(--text-faint)]">/</span> <span className="text-rose-500 font-semibold">-{fmtUSD2(rangedKpis.avgLoss)}</span></span>}
+        />
       </div>
 
       {/* ---------- Performance (balance curve) + Drawdown ---------- */}
@@ -346,7 +306,7 @@ export const AnalyticsPage = ({ trades: allTrades, accounts = [], onAddAccount, 
             <div className="h-2 rounded-full bg-[var(--bg-primary)] border border-white/10 overflow-hidden">
               <div className="h-full bg-gradient-to-r from-amber-500 to-emerald-400 rounded-full transition-all" style={{ width: `${drawdown.recoveryPct}%` }} />
             </div>
-            <div className="flex justify-between text-[10px] text-[var(--text-faint)] mt-1">
+            <div className="flex justify-between text-[11px] text-[var(--text-faint)] mt-1">
               <span>Trough: {fmtUSD2(drawdown.troughSincePeak)}</span>
               <span>Current: {fmtUSD2(drawdown.current)}</span>
             </div>
@@ -413,7 +373,7 @@ export const AnalyticsPage = ({ trades: allTrades, accounts = [], onAddAccount, 
         <div className="overflow-x-auto tj-scrollbar">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-[10px] font-semibold uppercase tracking-wide text-[var(--text-faint)] border-b border-white/10">
+              <tr className="text-left text-[11px] font-semibold uppercase tracking-wide text-[var(--text-faint)] border-b border-white/10">
                 <th className="pb-2 pr-4">Setup</th>
                 <th className="pb-2 pr-4 text-right">Trades</th>
                 <th className="pb-2 pr-4 text-right">Win Rate</th>

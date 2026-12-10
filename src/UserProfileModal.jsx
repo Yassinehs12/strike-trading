@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { ListSkeleton } from "./components/ui/Primitives";
 import { X, Loader2, CalendarDays, MessagesSquare, UserPlus, Check, Clock, MessageCircle, MoreVertical, Ban, Flag } from "lucide-react";
 import { fetchProfileById, fetchPublicPostCount, fetchFriendship, sendFriendRequest, acceptFriendRequest, isUserBlocked, blockUser, unblockUser, submitReport, fetchPublicBadgeStats, fetchPublicTradingStats, fetchMemberBadges } from "./db";
 import { Target, Star } from "lucide-react";
@@ -168,7 +169,7 @@ export default function UserProfileModal({ userId, currentUserId, currentUsernam
               )}
             </div>
           ) : profile === undefined ? (
-            <div className="flex justify-center py-16"><Loader2 size={20} className="text-[var(--accent)] animate-spin" /></div>
+            <ListSkeleton rows={5} />
           ) : error && profile === undefined ? (
             <div className="px-6 pb-8 text-sm text-rose-400 text-center">{error}</div>
           ) : profile === null ? (

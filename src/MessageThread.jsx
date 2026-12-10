@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { ListSkeleton } from "./components/ui/Primitives";
 import { X, Send, Loader2, MessageCircle, Image as ImageIcon, Trash2, ChevronLeft, CheckCheck, ArrowDown, Download } from "lucide-react";
 import { fetchDirectMessages, sendDirectMessage, subscribeToDirectMessages, uploadDmImage, deleteDirectMessage, markConversationRead } from "./db";
 import { useOnlineUsers } from "./lib/presence";
@@ -291,7 +292,7 @@ export default function MessageThread({ currentUserId, currentUsername, otherUse
       <div className="relative flex-1 min-h-0">
       <div ref={scrollRef} onScroll={handleScroll} className="h-full overflow-y-auto tj-scrollbar p-4 space-y-4">
         {loading ? (
-          <div className="flex justify-center py-16"><Loader2 size={20} className="text-[var(--accent)] animate-spin" /></div>
+          <ListSkeleton rows={5} />
         ) : messages.length === 0 ? (
           <div className="text-center py-16">
             <div className="w-12 h-12 rounded-full bg-[var(--bg-tertiary)] flex items-center justify-center mx-auto mb-3"><MessageCircle size={20} className="text-[var(--text-muted)]" /></div>
@@ -302,7 +303,7 @@ export default function MessageThread({ currentUserId, currentUsername, otherUse
           dayGroups.map((group) => (
             <div key={group.day} className="space-y-1">
               <div className="flex items-center justify-center py-1">
-                <span className="text-[10px] font-medium text-[var(--text-muted)] bg-white/[0.04] border border-white/10 rounded-full px-2.5 py-0.5">{group.label}</span>
+                <span className="text-[11px] font-medium text-[var(--text-muted)] bg-white/[0.04] border border-white/10 rounded-full px-2.5 py-0.5">{group.label}</span>
               </div>
               {group.items.map((m) => {
                 const mine = m.sender_id === currentUserId;
@@ -346,7 +347,7 @@ export default function MessageThread({ currentUserId, currentUsername, otherUse
                           </>
                         )}
                       </div>
-                      <div className={`flex items-center gap-1 mt-0.5 text-[10px] text-[var(--text-muted)] ${mine ? "justify-end mr-1" : "ml-1"}`}>
+                      <div className={`flex items-center gap-1 mt-0.5 text-[11px] text-[var(--text-muted)] ${mine ? "justify-end mr-1" : "ml-1"}`}>
                         <span>{timeShort(m.created_at)}</span>
                         {mine && m.id === lastMineId && <CheckCheck size={11} className="text-[var(--accent)]" />}
                       </div>
