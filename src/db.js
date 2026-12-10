@@ -1274,6 +1274,8 @@ const marketPlanFromDB = (r) => ({
   id: r.id,
   planDate: r.plan_date,
   content: r.content,
+  // NULL (not set) stays null; 0 is a real "0%" value.
+  maxDailyLossPct: r.max_daily_loss_pct == null ? null : Number(r.max_daily_loss_pct),
   createdAt: r.created_at,
   updatedAt: r.updated_at,
 });
@@ -1302,16 +1304,27 @@ export async function fetchMarketPlanHistory(userId, limit = 30) {
 
 // Upsert on (user_id, plan_date) — first save of the day creates the row,
 // every save after that just updates the same one.
-export async function saveMarketPlan(userId, dateStr, content) {
+export async function saveMarketPlan(userId, dateStr, content, maxDailyLossPct = null) {
+  const row = {
+    user_id: userId,
+    plan_date: validateDateString(dateStr, "Plan date").slice(0, 10),
+    content: sanitizeText(content, { max: LIMITS.note }),
+    max_daily_loss_pct: validateNumber(maxDailyLossPct, { min: 0, max: 100, label: "Max daily loss", allowNull: true }),
+    updated_at: new Date().toISOString(),
+  };
+  if (row.max_daily_loss_pct != null) row.max_daily_loss_pct = Math.round(row.max_daily_loss_pct * 1000) / 1000;
   const { data, error } = await supabase
     .from("market_plans")
-    .upsert(
-      { user_id: userId, plan_date: dateStr, content, updated_at: new Date().toISOString() },
-      { onConflict: "user_id,plan_date" }
-    )
+    .upsert(row, { onConflict: "user_id,plan_date" })
     .select()
     .single();
-  if (error) throw error;
+  if (error) {
+    // Frontend deployed before supabase-migrations/market_plan_max_loss.sql.
+    if (error.code === "PGRST204" || /max_daily_loss_pct/.test(error.message || "")) {
+      throw new Error("Database update needed: run market_plan_max_loss.sql in Supabase.");
+    }
+    throw error;
+  }
   return marketPlanFromDB(data);
 }
 
