@@ -82,7 +82,7 @@ const colorCls = {
   pink: "bg-pink-500/15 text-pink-400 border-pink-500/30",
 };
 
-const sizes = { xs: "text-[10px] px-1.5 py-0.5 gap-0.5", sm: "text-xs px-2 py-0.5 gap-1" };
+const sizes = { xs: "text-[11px] px-1.5 py-0.5 gap-0.5", sm: "text-xs px-2 py-0.5 gap-1" };
 const iconSizes = { xs: 10, sm: 12 };
 
 export default function Badges({ badges = [], size = "xs", className = "" }) {

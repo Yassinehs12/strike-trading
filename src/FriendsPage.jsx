@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
+import { ListSkeleton } from "./components/ui/Primitives";
 import { Users, Loader2, MessageCircle, UserX, Check, X as XIcon, UserPlus } from "lucide-react";
 import { fetchFriends, fetchPendingFriendRequests, acceptFriendRequest, removeFriendship } from "./db";
 import { useOnlineUsers } from "./lib/presence";
@@ -106,14 +107,14 @@ export default function FriendsPage({ session, profile }) {
       {error && <div className="mb-4 text-xs text-rose-400 bg-rose-950/40 border border-rose-900 rounded-lg px-3 py-2">{error}</div>}
 
       {loading ? (
-        <div className="flex justify-center py-16"><Loader2 size={20} className="text-[var(--accent)] animate-spin" /></div>
+        <ListSkeleton rows={5} />
       ) : (
         <>
           {requests.length > 0 && (
             <div className="mb-8">
               <div className="flex items-center gap-2 mb-3">
                 <h2 className="text-xs font-bold uppercase tracking-wide text-[var(--text-faint)]">Pending Requests</h2>
-                <span className="text-[10px] font-bold bg-[var(--accent)] text-white rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center">
+                <span className="text-[11px] font-bold bg-[var(--accent)] text-white rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center">
                   {requests.length}
                 </span>
               </div>
@@ -146,7 +147,7 @@ export default function FriendsPage({ session, profile }) {
           <div className="flex items-center gap-2 mb-3">
             <h2 className="text-xs font-bold uppercase tracking-wide text-[var(--text-faint)]">Your Friends</h2>
             {friends.length > 0 && (
-              <span className="text-[10px] font-bold bg-[var(--bg-tertiary)] text-[var(--text-tertiary)] rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center">
+              <span className="text-[11px] font-bold bg-[var(--bg-tertiary)] text-[var(--text-tertiary)] rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center">
                 {friends.length}
               </span>
             )}

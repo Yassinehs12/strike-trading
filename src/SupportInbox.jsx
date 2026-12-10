@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
+import { ListSkeleton } from "./components/ui/Primitives";
 import { Loader2, Send, MessageCircle, ArrowLeft } from "lucide-react";
 import {
   fetchAllSupportConversations, fetchSupportMessages, sendSupportMessage,
@@ -130,7 +131,7 @@ export default function SupportInbox({ session, toast }) {
           </h3>
         </div>
         {loading ? (
-          <div className="flex justify-center py-8"><Loader2 size={16} className="animate-spin text-[var(--text-muted)]" /></div>
+          <ListSkeleton rows={3} />
         ) : conversations.length === 0 ? (
           <p className="text-xs text-[var(--text-faint)] text-center py-8 px-3">No support conversations yet.</p>
         ) : (
@@ -157,7 +158,7 @@ export default function SupportInbox({ session, toast }) {
             <div className="flex-1 overflow-y-auto tj-scrollbar p-4 space-y-3">
               {messages.map((m) => (
                 <div key={m.id} className={`flex flex-col ${m.sender_role === "admin" ? "items-end" : "items-start"}`}>
-                  <span className="text-[10px] text-[var(--text-faint)] px-1 mb-0.5">
+                  <span className="text-[11px] text-[var(--text-faint)] px-1 mb-0.5">
                     {m.sender_role === "admin" ? "You" : (activeConvo.profiles?.username || "User")}
                   </span>
                   <div className={`max-w-[75%] rounded-2xl px-3.5 py-2 text-sm ${

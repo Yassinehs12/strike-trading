@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { ListSkeleton } from "./components/ui/Primitives";
 import { MessageCircle, X, Send, Loader2, ChevronRight, ChevronDown, HelpCircle, Home as HomeIcon, Search, ArrowLeft } from "lucide-react";
 import {
   getOrCreateSupportConversation, fetchSupportMessages, sendSupportMessage,
@@ -15,7 +16,7 @@ const FaqPreviewItem = ({ q, a }) => {
   return (
     <div className="border-b border-white/10 last:border-b-0">
       <button onClick={() => setOpen((o) => !o)} className="w-full flex items-center justify-between gap-3 text-left py-2.5">
-        <span className="text-[13px] font-medium text-[var(--text-secondary)]">{q}</span>
+        <span className="text-sm font-medium text-[var(--text-secondary)]">{q}</span>
         <ChevronDown size={13} className={`shrink-0 text-[var(--text-faint)] transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && <p className="text-xs text-[var(--text-muted)] leading-relaxed pb-3 pr-5">{a}</p>}
@@ -227,7 +228,7 @@ export default function SupportChatWidget({ session, profile, hideLauncher = fal
 
               <div className="flex-1 overflow-y-auto tj-scrollbar p-3 space-y-2.5">
                 {loading ? (
-                  <div className="flex justify-center py-8"><Loader2 size={18} className="animate-spin text-[var(--text-muted)]" /></div>
+                  <ListSkeleton rows={3} />
                 ) : messages.length === 0 ? (
                   <div className="text-center py-8 px-4">
                     <p className="text-sm text-[var(--text-tertiary)]">Have a question or found a bug?</p>
@@ -236,7 +237,7 @@ export default function SupportChatWidget({ session, profile, hideLauncher = fal
                 ) : (
                   messages.map((m) => (
                     <div key={m.id} className={`flex flex-col ${m.sender_role === "user" ? "items-end" : "items-start"}`}>
-                      <span className="text-[10px] text-[var(--text-faint)] px-1 mb-0.5">
+                      <span className="text-[11px] text-[var(--text-faint)] px-1 mb-0.5">
                         {m.sender_role === "user" ? (profile?.username || "You") : "Strike Journal Team"}
                       </span>
                       <div className={`max-w-[80%] rounded-2xl px-3 py-1.5 text-sm ${

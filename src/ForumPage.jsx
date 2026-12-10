@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
+import { ListSkeleton } from "./components/ui/Primitives";
 import {
   MessagesSquare, Plus, X, Trash2, Send, Loader2, ArrowLeft, User, Clock, MessageCircle, Radio, ImagePlus, Search, Pencil, Check, Star,
   Users, Flame,
@@ -293,7 +294,7 @@ const ThreadView = ({ post, currentUserId, onBack, onDeletePost, autoFocusReply,
           {threadProfiles[post.user_id]?.avatar_url ? (
             <img src={threadProfiles[post.user_id].avatar_url} alt="" className="w-5 h-5 rounded-full object-cover" />
           ) : (
-            <div className="w-5 h-5 rounded-full bg-[var(--accent)]/15 flex items-center justify-center text-[9px] font-bold text-[var(--accent)]">
+            <div className="w-5 h-5 rounded-full bg-[var(--accent)]/15 flex items-center justify-center text-[11px] font-bold text-[var(--accent)]">
               {(post.username || "?")[0].toUpperCase()}
             </div>
           )}
@@ -318,7 +319,7 @@ const ThreadView = ({ post, currentUserId, onBack, onDeletePost, autoFocusReply,
       <div>
         <h3 className="text-sm font-semibold text-[var(--text-tertiary)] mb-3">{replies.length} {replies.length === 1 ? "Reply" : "Replies"}</h3>
         {loading ? (
-          <div className="flex justify-center py-8"><Loader2 size={18} className="text-[var(--accent)] animate-spin" /></div>
+          <ListSkeleton rows={3} />
         ) : (
           <div className="space-y-3">
             {replies.map((r) => (
@@ -328,7 +329,7 @@ const ThreadView = ({ post, currentUserId, onBack, onDeletePost, autoFocusReply,
                     {threadProfiles[r.user_id]?.avatar_url ? (
                       <img src={threadProfiles[r.user_id].avatar_url} alt="" className="w-5 h-5 rounded-full object-cover" />
                     ) : (
-                      <div className="w-5 h-5 rounded-full bg-[var(--accent)]/15 flex items-center justify-center text-[9px] font-bold text-[var(--accent)]">
+                      <div className="w-5 h-5 rounded-full bg-[var(--accent)]/15 flex items-center justify-center text-[11px] font-bold text-[var(--accent)]">
                         {(r.username || "?")[0].toUpperCase()}
                       </div>
                     )}
@@ -505,7 +506,7 @@ const LiveChat = ({ currentUser, onViewProfile, blockedIds = [], isAdmin, adminI
 
       <Card className="flex-1 overflow-y-auto py-2 mb-3">
         {loading ? (
-          <div className="flex justify-center py-16"><Loader2 size={20} className="text-[var(--accent)] animate-spin" /></div>
+          <ListSkeleton rows={5} />
         ) : visible.length === 0 ? (
           <div className="text-center py-16">
             <div className="w-12 h-12 rounded-full bg-[var(--bg-tertiary)] flex items-center justify-center mx-auto mb-3"><MessageCircle size={20} className="text-[var(--text-muted)]" /></div>
@@ -526,7 +527,7 @@ const LiveChat = ({ currentUser, onViewProfile, blockedIds = [], isAdmin, adminI
               <div key={m.id} className={`group flex items-start gap-3 px-4 hover:bg-white/[0.025] transition-colors ${grouped ? "py-0.5" : "pt-3 pb-0.5"}`}>
                 {grouped ? (
                   <div className="w-9 shrink-0 flex items-start justify-center pt-0.5">
-                    <span className="text-[10px] text-[var(--text-faint)] opacity-0 group-hover:opacity-100 transition-opacity tabular-nums">
+                    <span className="text-[11px] text-[var(--text-faint)] opacity-0 group-hover:opacity-100 transition-opacity tabular-nums">
                       {new Date(m.created_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
                     </span>
                   </div>
@@ -570,7 +571,7 @@ const LiveChat = ({ currentUser, onViewProfile, blockedIds = [], isAdmin, adminI
                       </div>
                     ) : (
                       <p className="text-sm text-[var(--text-secondary)] leading-snug whitespace-pre-wrap break-words">
-                        {m.body}{m.edited_at && <span className="text-[10px] text-[var(--text-faint)]"> (edited)</span>}
+                        {m.body}{m.edited_at && <span className="text-[11px] text-[var(--text-faint)]"> (edited)</span>}
                       </p>
                     )}
                     {editingId !== m.id && canEdit(m) && (
@@ -691,7 +692,7 @@ function ActiveTraders({ onlineIds, profiles, currentUserId, adminIds, loading, 
                   {p?.avatar_url ? (
                     <img src={p.avatar_url} alt="" className="w-7 h-7 rounded-full object-cover" />
                   ) : (
-                    <div className="w-7 h-7 rounded-full bg-[var(--accent)]/15 flex items-center justify-center text-[10px] font-bold text-[var(--accent)]">
+                    <div className="w-7 h-7 rounded-full bg-[var(--accent)]/15 flex items-center justify-center text-[11px] font-bold text-[var(--accent)]">
                       {name[0].toUpperCase()}
                     </div>
                   )}
@@ -922,7 +923,7 @@ export default function ForumPage({ session, profile }) {
           {error && <div className="text-sm text-rose-400 bg-rose-950/40 border border-rose-900 rounded-lg px-4 py-2.5">{error}</div>}
 
           {loading ? (
-            <div className="flex justify-center py-16"><Loader2 size={20} className="text-[var(--accent)] animate-spin" /></div>
+            <ListSkeleton rows={5} />
           ) : visiblePosts.length === 0 ? (
             <Card className="p-12 text-center">
               <div className="w-12 h-12 rounded-full bg-[var(--bg-tertiary)] flex items-center justify-center mx-auto mb-3"><MessagesSquare size={20} className="text-[var(--text-muted)]" /></div>
@@ -945,7 +946,7 @@ export default function ForumPage({ session, profile }) {
                       {author?.avatar_url ? (
                         <img src={author.avatar_url} alt="" className="w-5 h-5 rounded-full object-cover" />
                       ) : (
-                        <div className="w-5 h-5 rounded-full bg-[var(--accent)]/15 flex items-center justify-center text-[9px] font-bold text-[var(--accent)]">
+                        <div className="w-5 h-5 rounded-full bg-[var(--accent)]/15 flex items-center justify-center text-[11px] font-bold text-[var(--accent)]">
                           {(p.username || "?")[0].toUpperCase()}
                         </div>
                       )}

@@ -85,7 +85,7 @@ function MacroCard({ series }) {
         )}
       </div>
       <TrendSparkline history={history} positive={positive} />
-      <p className="text-[10px] text-[var(--text-faint)] mt-1">{latest.date}</p>
+      <p className="text-[11px] text-[var(--text-faint)] mt-1">{latest.date}</p>
     </Card>
   );
 }
@@ -103,10 +103,10 @@ function CotBarChart({ instrument, category }) {
       <div className="flex h-40 w-full rounded-lg overflow-hidden border border-[var(--border-primary)]">
         <div className="flex flex-col justify-end w-full">
           <div className="bg-rose-400/90 flex items-start justify-center pt-1" style={{ height: `${shortPct}%` }}>
-            {shortPct >= 12 && <span className="text-[10px] font-bold text-white">{shortPct.toFixed(0)}%</span>}
+            {shortPct >= 12 && <span className="text-[11px] font-bold text-white">{shortPct.toFixed(0)}%</span>}
           </div>
           <div className="bg-indigo-500 flex items-end justify-center pb-1" style={{ height: `${longPct}%` }}>
-            {longPct >= 12 && <span className="text-[10px] font-bold text-white">{longPct.toFixed(0)}%</span>}
+            {longPct >= 12 && <span className="text-[11px] font-bold text-white">{longPct.toFixed(0)}%</span>}
           </div>
         </div>
       </div>
@@ -194,7 +194,7 @@ function CotReportPanel({ instruments }) {
               <tr className="border-b border-[var(--border-primary)]">
                 {COT_COLUMNS.map((col) => (
                   <th key={col.key} onClick={() => toggleSort(col.key)}
-                    className={`px-2 py-2 font-semibold text-[10px] uppercase tracking-wide text-[var(--text-faint)] cursor-pointer select-none hover:text-[var(--text-secondary)] whitespace-nowrap ${col.align === "left" ? "text-left" : "text-right"}`}>
+                    className={`px-2 py-2 font-semibold text-[11px] uppercase tracking-wide text-[var(--text-faint)] cursor-pointer select-none hover:text-[var(--text-secondary)] whitespace-nowrap ${col.align === "left" ? "text-left" : "text-right"}`}>
                     {col.label}{sortKey === col.key ? (sortDir === "asc" ? " ▲" : " ▼") : ""}
                   </th>
                 ))}
@@ -220,7 +220,7 @@ function CotReportPanel({ instruments }) {
           </table>
         </div>
       </div>
-      <p className="text-[10px] text-[var(--text-faint)] mt-3">
+      <p className="text-[11px] text-[var(--text-faint)] mt-3">
         Week of {selected?.latest?.reportDate} · CFTC Commitments of Traders, {COT_CATEGORIES.find((c) => c.key === category)?.label} category · click a row to change the chart
       </p>
     </Card>
@@ -239,7 +239,7 @@ function SentimentBar({ label, symbol }) {
     <div className="py-3 border-b border-[var(--border-primary)]/60 last:border-b-0">
       <div className="flex items-center justify-between mb-1.5">
         <span className="text-sm font-semibold text-[var(--text-primary)]">{label}</span>
-        {crowded && <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400">Crowded</span>}
+        {crowded && <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400">Crowded</span>}
       </div>
       <div className="flex h-2 rounded-full overflow-hidden bg-[var(--bg-tertiary)] mb-1.5">
         <div className="bg-emerald-500" style={{ width: `${long}%` }} />

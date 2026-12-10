@@ -6,7 +6,7 @@ import {
 import { updateProfileUsername, setLeaderboardOptIn, setShowPublicStats, fetchSnapTradeAccounts, getSnapTradeConnectUrl, syncSnapTradeAccounts, disconnectSnapTradeAccount, disconnectAllSnapTrade } from "../db";
 import ThemeToggle from "../ThemeToggle.jsx";
 import { supabase } from "../supabaseClient";
-import { Card, EmptyState, Field, SectionHeader, UpgradeGate, useToast } from "../components/ui/Primitives";
+import { Card, EmptyState, Field, SectionHeader, UpgradeGate, useToast, ListSkeleton } from "../components/ui/Primitives";
 import { SETTINGS_TABS, inputCls } from "../constants";
 
 export const passwordStrength = (pw) => {
@@ -137,7 +137,7 @@ export const SnapTradeSyncTab = ({ session, toast }) => {
         <SectionHeader title="Connected Accounts" icon={<Wallet size={14} />} noMargin />
         <div className="mt-4 space-y-3">
           {loading ? (
-            <div className="flex justify-center py-6"><Loader2 size={18} className="animate-spin text-[var(--text-muted)]" /></div>
+            <ListSkeleton rows={3} />
           ) : accounts.length === 0 ? (
             <EmptyState icon={Plug} title="No accounts connected yet" sub="Connect a brokerage above to start auto-syncing trades." />
           ) : (

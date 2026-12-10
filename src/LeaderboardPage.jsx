@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
+import { ListSkeleton } from "./components/ui/Primitives";
 import { Trophy, Loader2, Medal, Percent } from "lucide-react";
 import { fetchLeaderboard } from "./db";
 
@@ -63,7 +64,7 @@ export default function LeaderboardPage({ session, profile, onViewProfile, onGoT
       {error && <div className="text-sm text-rose-400 bg-rose-950/40 border border-rose-900 rounded-lg px-4 py-2.5">{error}</div>}
 
       {loading ? (
-        <div className="flex justify-center py-16"><Loader2 size={20} className="text-[var(--accent)] animate-spin" /></div>
+        <ListSkeleton rows={5} />
       ) : rows.length === 0 ? (
         <Card className="p-12 text-center">
           <div className="w-12 h-12 rounded-full bg-[var(--bg-tertiary)] flex items-center justify-center mx-auto mb-3"><Trophy size={20} className="text-[var(--text-muted)]" /></div>

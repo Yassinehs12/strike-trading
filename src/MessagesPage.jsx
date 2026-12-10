@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
+import { ListSkeleton } from "./components/ui/Primitives";
 import { Mail, Loader2, Search, SquarePen, MessageCircle } from "lucide-react";
 import { fetchConversations, fetchProfileById, searchProfilesByUsername } from "./db";
 import { useOnlineUsers } from "./lib/presence";
@@ -64,7 +65,7 @@ const NewMessagePopover = ({ onClose, onPick }) => {
       </div>
       <div className="max-h-64 overflow-y-auto tj-scrollbar">
         {searching ? (
-          <div className="flex justify-center py-6"><Loader2 size={16} className="text-[var(--accent)] animate-spin" /></div>
+          <ListSkeleton rows={3} />
         ) : !query.trim() ? (
           <p className="text-xs text-[var(--text-muted)] text-center py-6 px-4">Start typing to find someone to message.</p>
         ) : results.length === 0 ? (
@@ -187,7 +188,7 @@ export default function MessagesPage({ session, profile }) {
 
         <div className="flex-1 overflow-y-auto tj-scrollbar">
           {loading ? (
-            <div className="flex justify-center py-16"><Loader2 size={20} className="text-[var(--accent)] animate-spin" /></div>
+            <ListSkeleton rows={5} />
           ) : filtered.length === 0 ? (
             <div className="text-center py-14 px-4">
               <div className="w-11 h-11 rounded-full bg-[var(--bg-tertiary)] flex items-center justify-center mx-auto mb-3"><Mail size={18} className="text-[var(--text-muted)]" /></div>

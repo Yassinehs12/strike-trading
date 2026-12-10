@@ -113,7 +113,7 @@ const SectionCard = ({ id, icon: Icon, title, subtitle, done, required, invalid,
           <div>
             <h3 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
               {title}
-              {required && !done && <span className="text-[9px] font-bold uppercase tracking-wide text-[var(--text-faint)] border border-white/10 rounded px-1.5 py-0.5">Required</span>}
+              {required && !done && <span className="text-[11px] font-bold uppercase tracking-wide text-[var(--text-faint)] border border-white/10 rounded px-1.5 py-0.5">Required</span>}
             </h3>
             <p className="text-xs text-[var(--text-muted)] mt-0.5 leading-relaxed">{subtitle}</p>
           </div>
@@ -136,7 +136,7 @@ const OverviewMetric = ({ icon: Icon, label, value, accent, sub }) => (
   <div className="bg-white/[0.02] border border-white/[0.06] rounded-lg px-3.5 py-3 min-w-0">
     <div className="flex items-center gap-1.5 text-[11px] text-[var(--text-muted)] mb-1"><Icon size={12} /> {label}</div>
     <div className={`tj-mono text-lg font-bold truncate ${accent || "text-[var(--text-primary)]"}`}>{value}</div>
-    {sub && <div className="text-[10px] text-[var(--text-faint)] mt-0.5 truncate">{sub}</div>}
+    {sub && <div className="text-[11px] text-[var(--text-faint)] mt-0.5 truncate">{sub}</div>}
   </div>
 );
 
@@ -163,7 +163,7 @@ const DayOverview = ({ stats, date }) => {
         <div className="shrink-0">
           <div className="text-[11px] font-medium text-[var(--text-muted)] tracking-wide">Total P&L</div>
           <div className={`tj-mono text-[34px] md:text-[40px] font-bold leading-tight mt-1 ${pnlAccent}`}>{fmtSigned(stats.netPnl)}</div>
-          <div className="text-[10px] text-[var(--text-faint)] mt-0.5">After fees</div>
+          <div className="text-[11px] text-[var(--text-faint)] mt-0.5">After fees</div>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2 flex-1">
           <OverviewMetric icon={Hash} label="Trades" value={stats.tradeCount} sub={stats.breakeven ? `${stats.breakeven} breakeven` : undefined} />
@@ -202,7 +202,7 @@ const DayStrip = ({ selected, today, index, tradeDates, onSelect }) => {
             className={`flex flex-col items-center gap-1 py-2 rounded-lg border transition-colors ${focusRing} ${
               isSel ? "bg-[var(--accent)]/10 border-[var(--accent)]/40" : "bg-white/[0.02] border-white/[0.06] hover:border-white/20"
             }`}>
-            <span className="text-[10px] font-medium text-[var(--text-faint)] uppercase">{dt.toLocaleDateString(undefined, { weekday: "short" })}</span>
+            <span className="text-[11px] font-medium text-[var(--text-faint)] uppercase">{dt.toLocaleDateString(undefined, { weekday: "short" })}</span>
             <span className={`tj-mono text-sm font-bold ${isSel ? "text-[var(--accent)]" : "text-[var(--text-secondary)]"}`}>{dt.getDate()}</span>
             <span className="h-4 flex items-center gap-1">
               {st === "completed" ? <CheckCircle2 size={12} className="text-emerald-400" aria-label="Reviewed" />
@@ -230,7 +230,7 @@ const ReviewSummary = ({ form, review, onEdit }) => {
   const ScoreTile = ({ label, value }) => (
     <div className="bg-white/[0.02] border border-white/[0.06] rounded-lg px-3 py-2.5 text-center">
       <div className="tj-mono text-xl font-bold text-[var(--text-primary)]">{value ?? "—"}<span className="text-xs text-[var(--text-faint)]">{value ? "/10" : ""}</span></div>
-      <div className="text-[10px] text-[var(--text-muted)] mt-0.5">{label}</div>
+      <div className="text-[11px] text-[var(--text-muted)] mt-0.5">{label}</div>
     </div>
   );
   return (
@@ -503,8 +503,8 @@ export default function DailyReviewPage({ session, trades, toast }) {
         <div className="flex flex-col items-center min-w-[240px]">
           <div className="text-sm font-semibold text-[var(--text-primary)] text-center">{longDate(date)}</div>
           {date === today
-            ? <span className="text-[10px] font-bold uppercase tracking-wide text-[var(--accent)] mt-0.5">Today</span>
-            : <button onClick={() => changeDate(today)} className={`text-[10px] font-semibold text-[var(--text-muted)] hover:text-[var(--accent)] mt-0.5 flex items-center gap-1 ${focusRing} rounded`}><RotateCcw size={9} /> Jump to today</button>}
+            ? <span className="text-[11px] font-bold uppercase tracking-wide text-[var(--accent)] mt-0.5">Today</span>
+            : <button onClick={() => changeDate(today)} className={`text-[11px] font-semibold text-[var(--text-muted)] hover:text-[var(--accent)] mt-0.5 flex items-center gap-1 ${focusRing} rounded`}><RotateCcw size={9} /> Jump to today</button>}
         </div>
         <button onClick={() => changeDate(shiftDateStr(date, 1))} disabled={date >= today} aria-label="Next day"
           className={`p-1.5 rounded-lg border border-white/10 text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:border-white/20 transition-colors disabled:opacity-30 disabled:pointer-events-none ${focusRing}`}>
@@ -558,7 +558,7 @@ export default function DailyReviewPage({ session, trades, toast }) {
               {[["market", "Market"], ["execution", "Execution"], ["psychology", "Psychology"], ["assessment", "Self-check"], ["reflection", "Reflection"]].map(([key, name]) => (
                 <button key={key} type="button" onClick={() => scrollToSection(key)} className={`flex-1 group text-left ${focusRing} rounded`}>
                   <div className={`h-1.5 rounded-full transition-colors ${sections[key].done ? "bg-emerald-400" : "bg-white/10 group-hover:bg-white/20"}`} />
-                  <span className={`hidden sm:block text-[10px] mt-1.5 ${sections[key].done ? "text-emerald-400" : "text-[var(--text-faint)]"}`}>{name}</span>
+                  <span className={`hidden sm:block text-[11px] mt-1.5 ${sections[key].done ? "text-emerald-400" : "text-[var(--text-faint)]"}`}>{name}</span>
                 </button>
               ))}
             </div>
@@ -666,7 +666,7 @@ export default function DailyReviewPage({ session, trades, toast }) {
                   <div>
                     <h3 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
                       Daily Reflection
-                      {!sections.reflection.done && <span className="text-[9px] font-bold uppercase tracking-wide text-[var(--text-faint)] border border-white/10 rounded px-1.5 py-0.5">Required</span>}
+                      {!sections.reflection.done && <span className="text-[11px] font-bold uppercase tracking-wide text-[var(--text-faint)] border border-white/10 rounded px-1.5 py-0.5">Required</span>}
                     </h3>
                     <p className="text-xs text-[var(--text-muted)] mt-0.5">The most important part. Be specific and honest — future you will read this.</p>
                   </div>
@@ -694,7 +694,7 @@ export default function DailyReviewPage({ session, trades, toast }) {
                 <p className="text-xs text-[var(--text-muted)] mb-2.5">Just one. Make it specific enough that you'll know tomorrow whether you did it.</p>
                 <textarea id="dr-improve" rows={3} maxLength={300} className={inputCls} placeholder={'e.g. "Stop trading for the day after two losses in a row."'}
                   value={form.improveTomorrow} onChange={(e) => setField("improveTomorrow", e.target.value)} />
-                <div className="text-right text-[10px] tj-mono text-[var(--text-faint)] mt-1">{form.improveTomorrow.length}/300</div>
+                <div className="text-right text-[11px] tj-mono text-[var(--text-faint)] mt-1">{form.improveTomorrow.length}/300</div>
               </div>
             </Card>
           </div>

@@ -25,10 +25,10 @@ const ACCOUNT_STATUS_STYLES = {
 
 const AccountStatusBadge = ({ status, atRisk }) => {
   if (atRisk && status === "In Progress") {
-    return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide border bg-amber-500/10 text-amber-400 border-amber-500/25">AT RISK</span>;
+    return <span className="px-2 py-0.5 rounded-full text-[11px] font-bold tracking-wide border bg-amber-500/10 text-amber-400 border-amber-500/25">AT RISK</span>;
   }
   const s = ACCOUNT_STATUS_STYLES[status] || ACCOUNT_STATUS_STYLES["In Progress"];
-  return <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide border ${s.cls}`}>{s.label}</span>;
+  return <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold tracking-wide border ${s.cls}`}>{s.label}</span>;
 };
 
 // Risk level derived purely from existing usage percentages — no invented data.
@@ -59,7 +59,7 @@ export const RiskMeter = ({ label, usedPct, breached, spent, limit, remaining })
     <div>
       <div className="flex items-center justify-between mb-1.5">
         <span className="text-[11px] font-semibold text-[var(--text-tertiary)] uppercase tracking-wide">{label}</span>
-        <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold border ${meta.chip}`}>{level}</span>
+        <span className={`px-1.5 py-0.5 rounded text-[11px] font-bold border ${meta.chip}`}>{level}</span>
       </div>
       <div className="flex items-baseline justify-between mb-1">
         <span className="tj-mono text-sm font-semibold text-[var(--text-primary)]">{spent} <span className="text-[var(--text-faint)] font-normal">/ {limit}</span></span>
@@ -97,15 +97,15 @@ export const FundedPanel = ({ challenge, stats, onRequestPayout }) => {
       </div>
       <div className="grid grid-cols-3 gap-2 mb-3">
         <div className="bg-[var(--bg-primary)] border border-white/10 rounded-lg px-3 py-2">
-          <div className="text-[10px] text-[var(--text-muted)] uppercase tracking-wide">Profit Split</div>
+          <div className="text-[11px] text-[var(--text-muted)] uppercase tracking-wide">Profit Split</div>
           <div className="tj-mono text-sm font-semibold text-[var(--text-primary)] mt-0.5">{challenge.profitSplitPct}%</div>
         </div>
         <div className="bg-[var(--bg-primary)] border border-white/10 rounded-lg px-3 py-2">
-          <div className="text-[10px] text-[var(--text-muted)] uppercase tracking-wide">Available</div>
+          <div className="text-[11px] text-[var(--text-muted)] uppercase tracking-wide">Available</div>
           <div className="tj-mono text-sm font-semibold text-emerald-400 mt-0.5">{fmtUSD2(Math.max(0, stats.payoutAmount))}</div>
         </div>
         <div className="bg-[var(--bg-primary)] border border-white/10 rounded-lg px-3 py-2">
-          <div className="text-[10px] text-[var(--text-muted)] uppercase tracking-wide">Status</div>
+          <div className="text-[11px] text-[var(--text-muted)] uppercase tracking-wide">Status</div>
           <div className={`text-xs font-semibold mt-1 ${eligible ? "text-emerald-400" : "text-[var(--text-muted)]"}`}>{eligible ? "Eligible" : "Not eligible"}</div>
         </div>
       </div>
@@ -234,11 +234,11 @@ export const ChallengeDetailCard = ({ challenge, trades, onDelete, onMarkFunded,
       {/* Balance / P&L — financial info given strong typography per priority #2 */}
       <div className="flex items-end justify-between mb-4 bg-[var(--bg-primary)] border border-white/10 rounded-lg px-3.5 py-3">
         <div>
-          <div className="text-[10px] text-[var(--text-muted)] uppercase tracking-wide mb-1">Current Balance</div>
+          <div className="text-[11px] text-[var(--text-muted)] uppercase tracking-wide mb-1">Current Balance</div>
           <div className="tj-mono text-xl font-bold text-[var(--text-primary)]">{fmtUSD2(s.currentBalance)}</div>
         </div>
         <div className="text-right">
-          <div className="text-[10px] text-[var(--text-muted)] uppercase tracking-wide mb-1">Net P&L</div>
+          <div className="text-[11px] text-[var(--text-muted)] uppercase tracking-wide mb-1">Net P&L</div>
           <div className={`tj-mono text-sm font-bold flex items-center justify-end gap-1 ${pnlNeutral ? "text-[var(--text-muted)]" : pnlPositive ? "text-emerald-400" : "text-rose-400"}`}>
             {!pnlNeutral && (pnlPositive ? <TrendingUp size={13} /> : <TrendingDown size={13} />)}
             {pnlPositive ? "+" : ""}{fmtUSD2(s.netPnl)}
@@ -357,7 +357,7 @@ const OverviewStat = ({ icon: Icon, label, value, valueClass = "text-[var(--text
       <Icon size={14} className="text-[var(--accent)]" />
     </div>
     <div className="min-w-0">
-      <div className="text-[10px] font-medium text-[var(--text-muted)] uppercase tracking-wide">{label}</div>
+      <div className="text-[11px] font-medium text-[var(--text-muted)] uppercase tracking-wide">{label}</div>
       <div className={`tj-mono text-base font-bold leading-tight ${valueClass}`}>{value}</div>
     </div>
   </div>
@@ -413,7 +413,7 @@ export const ChallengesPage = ({ challenges, trades, onCreate, onDelete, onMarkF
               <button onClick={() => setView("compare")} title="List view" aria-label="List view" className={`p-2 transition-colors ${view === "compare" ? "bg-[var(--bg-tertiary)] text-[var(--accent)]" : "text-[var(--text-muted)] hover:text-[var(--text-secondary)]"}`}><Table2 size={15} /></button>
             </div>
           )}
-          <button onClick={() => setModalOpen(true)} className="flex items-center gap-1.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-inverse)] font-semibold text-sm px-3.5 py-2 rounded-lg transition-all active:scale-95 shadow-[0_1px_0_0_rgba(255,255,255,0.08)_inset]">
+          <button onClick={() => setModalOpen(true)} className="flex items-center gap-1.5 tj-gradient-bg hover:opacity-90 text-[var(--text-inverse)] font-semibold text-sm px-3.5 py-2 rounded-lg transition-all active:scale-95 shadow-[0_1px_0_0_rgba(255,255,255,0.08)_inset]">
             <Plus size={16} strokeWidth={2.5} /> New Challenge
           </button>
         </div>
@@ -428,7 +428,7 @@ export const ChallengesPage = ({ challenges, trades, onCreate, onDelete, onMarkF
             title="No funding challenges yet"
             sub="Track your prop-firm evaluations, funded accounts, risk limits, and payouts in one place."
             action={
-              <button onClick={() => setModalOpen(true)} className="mt-4 flex items-center gap-1.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-inverse)] font-semibold text-sm px-4 py-2 rounded-lg transition-all active:scale-95">
+              <button onClick={() => setModalOpen(true)} className="mt-4 flex items-center gap-1.5 tj-gradient-bg hover:opacity-90 text-[var(--text-inverse)] font-semibold text-sm px-4 py-2 rounded-lg transition-all active:scale-95">
                 <Plus size={15} strokeWidth={2.5} /> Add your first challenge
               </button>
             }
@@ -447,6 +447,10 @@ export const ChallengesPage = ({ challenges, trades, onCreate, onDelete, onMarkF
               onExport={() => exportSummary(c, computeChallengeStats(c, trades))}
             />
           ))}
+          <button onClick={() => setModalOpen(true)} className="self-start h-40 w-full rounded-xl border border-dashed border-[var(--border-secondary)] hover:border-[var(--accent)]/60 hover:bg-[var(--accent-soft)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors flex flex-col items-center justify-center gap-2">
+            <span className="w-10 h-10 rounded-xl tj-gradient-bg flex items-center justify-center"><Plus size={18} className="text-white" /></span>
+            <span className="text-sm font-semibold">Add another challenge</span>
+          </button>
         </div>
       ) : (
         <ComparisonTable challenges={challenges} trades={trades} />

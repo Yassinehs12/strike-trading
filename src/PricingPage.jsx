@@ -224,7 +224,7 @@ export default function PricingPage() {
 
           <div className="rounded-2xl border-2 border-[var(--accent)] p-6 sm:p-7 relative flex flex-col shadow-[0_8px_40px_-12px_rgba(139,92,246,0.45)]"
             style={{ backgroundColor: "var(--card-bg)", backgroundImage: "linear-gradient(180deg, var(--accent-soft), transparent 40%)" }}>
-            <span className="absolute -top-3 left-6 bg-[var(--accent)] text-white text-[10px] tracking-wider font-bold px-3 py-1 rounded-full">MOST POPULAR</span>
+            <span className="absolute -top-3 left-6 bg-[var(--accent)] text-white text-[11px] tracking-wider font-bold px-3 py-1 rounded-full">MOST POPULAR</span>
             <div className="flex items-center justify-between gap-3 mb-1">
               <h2 className="font-bold text-lg">Pro</h2>
             <div role="group" aria-label="Billing interval" className="inline-flex rounded-lg p-0.5 bg-[var(--bg-tertiary)] text-xs font-semibold">
@@ -232,7 +232,7 @@ export default function PricingPage() {
                 <button key={k} type="button" aria-pressed={interval === k} onClick={() => setInterval_(k)}
                   className={`px-3.5 py-1.5 rounded-md transition-all capitalize inline-flex items-center gap-1.5 ${focus} ${interval === k ? "bg-[var(--accent)] text-white" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"}`}>
                   {k}
-                  {k === "yearly" && <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${interval === k ? "bg-white/20" : "bg-emerald-500/15 text-emerald-400"}`}>−17%</span>}
+                  {k === "yearly" && <span className={`text-[11px] px-1.5 py-0.5 rounded-full ${interval === k ? "bg-white/20" : "bg-emerald-500/15 text-emerald-400"}`}>−17%</span>}
                 </button>
               ))}
             </div>

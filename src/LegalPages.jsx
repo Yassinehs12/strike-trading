@@ -60,7 +60,7 @@ const TocLink = ({ section, index, active, onNavigate }) => (
     href={`#${section.id}`}
     onClick={onNavigate}
     aria-current={active ? "true" : undefined}
-    className={`group flex gap-2.5 py-1.5 text-[13px] leading-snug rounded-md transition-colors
+    className={`group flex gap-2.5 py-1.5 text-sm leading-snug rounded-md transition-colors
       focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]
       ${active
         ? "text-[var(--text-primary)] font-semibold"
@@ -120,8 +120,8 @@ const LegalShell = ({ title, subtitle, updated, path, sections, children }) => {
       <div className="border-b border-[var(--border-primary)] bg-[var(--bg-secondary)]/40">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 md:py-12">
           <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--text-muted)] mb-3">Legal</p>
-          <h1 className="text-[26px] md:text-4xl font-extrabold tracking-tight mb-2.5">{title}</h1>
-          <p className="text-sm md:text-[15px] text-[var(--text-tertiary)] max-w-2xl leading-relaxed">{subtitle}</p>
+          <h1 className="text-2xl md:text-4xl font-extrabold tracking-tight mb-2.5">{title}</h1>
+          <p className="text-sm md:text-base text-[var(--text-tertiary)] max-w-2xl leading-relaxed">{subtitle}</p>
           <p className="text-xs text-[var(--text-faint)] mt-5">Last updated: {updated}</p>
 
           <nav aria-label="Legal pages" className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-6">
@@ -216,8 +216,8 @@ const LegalShell = ({ title, subtitle, updated, path, sections, children }) => {
 
 const Section = ({ id, index, title, children }) => (
   <section id={id} className="scroll-mt-24 mb-11">
-    <h2 className="flex items-baseline gap-2.5 text-[17px] md:text-[19px] font-bold text-[var(--text-primary)] tracking-tight mb-3">
-      <span className="text-[12px] tabular-nums font-bold text-[var(--accent)]">{pad(index + 1)}</span>
+    <h2 className="flex items-baseline gap-2.5 text-lg md:text-xl font-bold text-[var(--text-primary)] tracking-tight mb-3">
+      <span className="text-xs tabular-nums font-bold text-[var(--accent)]">{pad(index + 1)}</span>
       {title}
     </h2>
     <div>{children}</div>
@@ -225,7 +225,7 @@ const Section = ({ id, index, title, children }) => (
 );
 
 const H3 = ({ children }) => (
-  <h3 className="text-[14px] font-semibold text-[var(--text-secondary)] mt-6 mb-2">{children}</h3>
+  <h3 className="text-sm font-semibold text-[var(--text-secondary)] mt-6 mb-2">{children}</h3>
 );
 
 const UL = ({ children }) => (
@@ -237,7 +237,7 @@ const Strong = ({ children }) => <strong className="font-semibold text-[var(--te
 /* A value the owner still has to supply. Rendered visibly so it
    can't quietly ship as finished copy. */
 const Fill = ({ children }) => (
-  <span className="inline-block font-semibold text-[var(--text-primary)] bg-[var(--accent-soft)] border border-[var(--accent)]/25 rounded px-1.5 py-0.5 text-[13px]">
+  <span className="inline-block font-semibold text-[var(--text-primary)] bg-[var(--accent-soft)] border border-[var(--accent)]/25 rounded px-1.5 py-0.5 text-sm">
     {children}
   </span>
 );
@@ -253,13 +253,13 @@ const Callout = ({ label, children }) => (
     }}
   >
     <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-2">{label}</p>
-    <div className="text-[14px] leading-relaxed text-[var(--text-secondary)]">{children}</div>
+    <div className="text-sm leading-relaxed text-[var(--text-secondary)]">{children}</div>
   </aside>
 );
 
 const Table = ({ head, rows }) => (
   <div className="my-5 overflow-x-auto">
-    <table className="w-full min-w-[440px] text-[13.5px] border rounded-xl overflow-hidden" style={{ borderColor: "var(--card-border)" }}>
+    <table className="w-full min-w-[440px] text-sm border rounded-xl overflow-hidden" style={{ borderColor: "var(--card-border)" }}>
       <thead>
         <tr style={{ backgroundColor: "var(--card-bg)" }}>
           {head.map((h) => (

@@ -242,7 +242,7 @@ export const EconomicCalendarPage = () => {
               <p className="text-[11px] text-[var(--text-faint)] leading-tight">Live market-moving events</p>
             </div>
             {!loading && !error && (
-              <span className="flex items-center gap-1 text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full ml-1">
+              <span className="flex items-center gap-1 text-[11px] font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full ml-1">
                 <Radio size={9} className="animate-pulse" /> LIVE
               </span>
             )}
@@ -280,27 +280,27 @@ export const EconomicCalendarPage = () => {
             <button onClick={() => setDetailEvent(nextMajorEvent)}
               className="w-full text-left mb-4 rounded-lg border border-[var(--accent)]/30 bg-gradient-to-r from-[var(--accent)]/10 via-[var(--accent)]/5 to-transparent px-4 py-3 flex items-center justify-between gap-3 flex-wrap hover:border-[var(--accent)]/50 transition-colors group">
               <div className="flex items-center gap-3 min-w-0">
-                <span className="text-[10px] font-bold tracking-wide text-[var(--accent)] uppercase shrink-0 [writing-mode:vertical-lr] sm:[writing-mode:horizontal-tb]">Next</span>
+                <span className="text-[11px] font-bold tracking-wide text-[var(--accent)] uppercase shrink-0 [writing-mode:vertical-lr] sm:[writing-mode:horizontal-tb]">Next</span>
                 <span className="text-lg leading-none shrink-0">{FLAG[nextMajorEvent.country] || "🏳️"}</span>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-sm font-semibold text-[var(--text-primary)] truncate">{nextMajorEvent.title}</span>
-                    <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${IMPACT_BADGE[nextMajorEvent.impact]}`}>{IMPACT_LABEL[nextMajorEvent.impact]}</span>
+                    <span className={`text-[11px] font-bold px-1.5 py-0.5 rounded ${IMPACT_BADGE[nextMajorEvent.impact]}`}>{IMPACT_LABEL[nextMajorEvent.impact]}</span>
                   </div>
                   <span className="text-[11px] text-[var(--text-faint)]">{nextMajorEvent.country} · {dateGroupLabel(nextMajorEvent.date, now).replace(/·.*/, "").trim() || fmtDate(nextMajorEvent.date)} · {fmtTime(nextMajorEvent.date)}</span>
                 </div>
               </div>
               <div className="flex items-center gap-4 shrink-0 ml-auto">
                 <div className="text-right">
-                  <div className="text-[9px] uppercase tracking-wide text-[var(--text-faint)]">Previous</div>
+                  <div className="text-[11px] uppercase tracking-wide text-[var(--text-faint)]">Previous</div>
                   <div className="text-xs tj-mono text-[var(--text-secondary)]">{nextMajorEvent.previous || "—"}</div>
                 </div>
                 <div className="text-right">
-                  <div className="text-[9px] uppercase tracking-wide text-[var(--text-faint)]">Forecast</div>
+                  <div className="text-[11px] uppercase tracking-wide text-[var(--text-faint)]">Forecast</div>
                   <div className="text-xs tj-mono text-[var(--text-secondary)]">{nextMajorEvent.forecast || "—"}</div>
                 </div>
                 <div className="text-right">
-                  <div className="text-[9px] uppercase tracking-wide text-[var(--text-faint)]">Countdown</div>
+                  <div className="text-[11px] uppercase tracking-wide text-[var(--text-faint)]">Countdown</div>
                   <div className="text-xs font-bold tj-mono text-[var(--accent)]">{fmtCountdown(nextMajorEvent.date - now)}</div>
                 </div>
                 <ChevronRight size={14} className="text-[var(--text-faint)] group-hover:text-[var(--accent)] transition-colors" />
@@ -336,7 +336,7 @@ export const EconomicCalendarPage = () => {
         {/* Filters */}
         <div className="mb-4 pb-4 border-b border-[var(--border-primary)] space-y-2.5">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[10px] uppercase tracking-wide text-[var(--text-faint)] mr-0.5 hidden sm:inline">Impact</span>
+            <span className="text-[11px] uppercase tracking-wide text-[var(--text-faint)] mr-0.5 hidden sm:inline">Impact</span>
             {IMPACT_LEVELS.map((lvl) => {
               const on = impacts.includes(lvl.value);
               return (
@@ -383,7 +383,7 @@ export const EconomicCalendarPage = () => {
                 { key: "Medium", label: "Moderate potential volatility" },
                 { key: "Low", label: "Limited expected impact" },
               ].map((l) => (
-                <span key={l.key} className="flex items-center gap-1.5 text-[10px] text-[var(--text-faint)]" title={l.label}>
+                <span key={l.key} className="flex items-center gap-1.5 text-[11px] text-[var(--text-faint)]" title={l.label}>
                   <span className={`w-1.5 h-1.5 rounded-full ${IMPACT_DOT[l.key]}`} /> {l.key.toUpperCase()}
                 </span>
               ))}
@@ -400,7 +400,7 @@ export const EconomicCalendarPage = () => {
 
         {/* Table (desktop) / cards (mobile) */}
         <div className="rounded-lg overflow-hidden border border-[var(--border-primary)]">
-          <div className="hidden sm:grid grid-cols-[80px_100px_1fr_100px_100px_110px] gap-2 px-3 py-2.5 bg-[var(--bg-tertiary)] text-[10px] font-semibold uppercase tracking-wide text-[var(--text-faint)] sticky top-0 z-10">
+          <div className="hidden sm:grid grid-cols-[80px_100px_1fr_100px_100px_110px] gap-2 px-3 py-2.5 bg-[var(--bg-tertiary)] text-[11px] font-semibold uppercase tracking-wide text-[var(--text-faint)] sticky top-0 z-10">
             <span>{selectedRange === "This Week" ? "Time" : "Time"}</span><span>Currency</span><span>Event</span><span className="text-right">Previous</span><span className="text-right">Forecast</span><span></span>
           </div>
 
@@ -430,7 +430,7 @@ export const EconomicCalendarPage = () => {
             groups.map((g, gi) => (
               <div key={gi}>
                 {g.label && (
-                  <div className="px-3 py-1.5 bg-[var(--bg-tertiary)]/60 text-[10px] font-bold uppercase tracking-wide text-[var(--text-faint)] border-t border-[var(--border-primary)]/60">
+                  <div className="px-3 py-1.5 bg-[var(--bg-tertiary)]/60 text-[11px] font-bold uppercase tracking-wide text-[var(--text-faint)] border-t border-[var(--border-primary)]/60">
                     {g.label}
                   </div>
                 )}
@@ -446,16 +446,16 @@ export const EconomicCalendarPage = () => {
                       <span className="col-span-2 sm:col-span-1 min-w-0">
                         <span className="text-sm text-[var(--text-primary)] font-medium block truncate">{e.title}</span>
                         <span className="sm:hidden flex items-center gap-1 mt-0.5">
-                          <span className={`w-1.5 h-1.5 rounded-full ${IMPACT_DOT[e.impact]}`} /> <span className="text-[10px] text-[var(--text-faint)]">{IMPACT_LABEL[e.impact]}</span>
+                          <span className={`w-1.5 h-1.5 rounded-full ${IMPACT_DOT[e.impact]}`} /> <span className="text-[11px] text-[var(--text-faint)]">{IMPACT_LABEL[e.impact]}</span>
                         </span>
                       </span>
                       <span className="text-xs text-[var(--text-muted)] tj-mono text-right">{e.previous || "—"}</span>
                       <span className="text-xs text-[var(--text-muted)] tj-mono text-right">{e.forecast || "—"}</span>
                       <span className="hidden sm:flex justify-end">
                         {passed ? (
-                          <span className="text-[10px] font-semibold px-2 py-1 rounded-md bg-[var(--bg-tertiary)] text-[var(--text-faint)]">Passed</span>
+                          <span className="text-[11px] font-semibold px-2 py-1 rounded-md bg-[var(--bg-tertiary)] text-[var(--text-faint)]">Passed</span>
                         ) : (
-                          <span className="text-[10px] font-semibold px-2 py-1 rounded-md bg-[var(--accent)]/10 text-[var(--accent)]">Upcoming</span>
+                          <span className="text-[11px] font-semibold px-2 py-1 rounded-md bg-[var(--accent)]/10 text-[var(--accent)]">Upcoming</span>
                         )}
                       </span>
                     </button>
@@ -483,14 +483,14 @@ export const EconomicCalendarPage = () => {
                 <X size={14} />
               </button>
             </div>
-            <span className={`inline-block text-[10px] font-bold px-2 py-0.5 rounded mb-4 ${IMPACT_BADGE[detailEvent.impact]}`}>{IMPACT_LABEL[detailEvent.impact]}</span>
+            <span className={`inline-block text-[11px] font-bold px-2 py-0.5 rounded mb-4 ${IMPACT_BADGE[detailEvent.impact]}`}>{IMPACT_LABEL[detailEvent.impact]}</span>
             <div className="grid grid-cols-2 gap-2">
               {[
                 { label: "Previous", value: detailEvent.previous },
                 { label: "Forecast", value: detailEvent.forecast },
               ].map((f) => (
                 <div key={f.label} className="rounded-lg border border-[var(--border-primary)] bg-[var(--bg-tertiary)]/40 px-2.5 py-2 text-center">
-                  <div className="text-[9px] uppercase tracking-wide text-[var(--text-faint)]">{f.label}</div>
+                  <div className="text-[11px] uppercase tracking-wide text-[var(--text-faint)]">{f.label}</div>
                   <div className={`text-sm font-semibold tj-mono mt-0.5 ${f.value ? "text-[var(--text-primary)]" : "text-[var(--text-faint)]"}`}>{f.value || "—"}</div>
                 </div>
               ))}

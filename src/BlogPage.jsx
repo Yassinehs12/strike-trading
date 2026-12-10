@@ -820,15 +820,15 @@ const PostCard = ({ post }) => (
       <div className="p-5 flex flex-col flex-1">
         <div className="flex items-center gap-2 mb-2 flex-wrap">
           {post.tags?.map((t) => (
-            <span key={t} className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/20">
+            <span key={t} className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/20">
               <TagIcon size={9} /> {t}
             </span>
           ))}
         </div>
-        <h3 className="text-[15px] font-bold leading-snug mb-1.5 group-hover:text-[var(--accent)] transition-colors">
+        <h3 className="text-base font-bold leading-snug mb-1.5 group-hover:text-[var(--accent)] transition-colors">
           {post.title}
         </h3>
-        <p className="text-[13px] text-[var(--text-tertiary)] leading-relaxed mb-3 line-clamp-2 flex-1">{post.excerpt}</p>
+        <p className="text-sm text-[var(--text-tertiary)] leading-relaxed mb-3 line-clamp-2 flex-1">{post.excerpt}</p>
         <div className="flex items-center gap-2 text-[11px] text-[var(--text-faint)] pt-3 border-t border-white/5">
           <span className="flex items-center gap-1"><Clock size={10} /> {readTime(post.content)} min read</span>
           <span>·</span>
@@ -1023,7 +1023,7 @@ const Block = ({ block }) => {
       return (
         <ul className="list-disc pl-5 space-y-2 mb-5">
           {block.items.map((item, i) => (
-            <li key={i} className="text-[15px] text-[var(--text-tertiary)] leading-[1.75]">{item}</li>
+            <li key={i} className="text-base text-[var(--text-tertiary)] leading-[1.75]">{item}</li>
           ))}
         </ul>
       );
@@ -1040,7 +1040,7 @@ const Block = ({ block }) => {
         </a>
       );
     default:
-      return <p className="text-[15px] text-[var(--text-tertiary)] leading-[1.75] mb-5">{block.text}</p>;
+      return <p className="text-base text-[var(--text-tertiary)] leading-[1.75] mb-5">{block.text}</p>;
   }
 };
 

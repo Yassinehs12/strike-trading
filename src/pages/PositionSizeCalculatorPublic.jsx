@@ -26,7 +26,7 @@ const Field = ({ label, children, hint }) => (
 
 const StatBox = ({ label, value, sub, color = "text-[var(--text-primary)]" }) => (
   <div className="bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl p-4">
-    <div className="text-[10px] font-semibold uppercase tracking-wide text-[var(--text-faint)] mb-1.5">{label}</div>
+    <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--text-faint)] mb-1.5">{label}</div>
     <div className={`text-2xl font-bold tabular-nums ${color}`}>{value}</div>
     {sub && <div className="text-[11px] text-[var(--text-faint)] mt-0.5">{sub}</div>}
   </div>
@@ -195,7 +195,7 @@ export default function PositionSizeCalculatorPublic() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <span className="block text-[10px] font-semibold uppercase tracking-wide text-[var(--text-faint)] mb-1.5">Quick Balance</span>
+                  <span className="block text-[11px] font-semibold uppercase tracking-wide text-[var(--text-faint)] mb-1.5">Quick Balance</span>
                   <div className="grid grid-cols-4 gap-1.5">
                     {QUICK_BALANCES.map((b) => (
                       <button key={b} onClick={() => setBalance(String(b))}
@@ -206,7 +206,7 @@ export default function PositionSizeCalculatorPublic() {
                   </div>
                 </div>
                 <div>
-                  <span className="block text-[10px] font-semibold uppercase tracking-wide text-[var(--text-faint)] mb-1.5">Risk Level</span>
+                  <span className="block text-[11px] font-semibold uppercase tracking-wide text-[var(--text-faint)] mb-1.5">Risk Level</span>
                   <div className="grid grid-cols-4 gap-1.5">
                     {QUICK_RISKS.map((r) => (
                       <button key={r} onClick={() => setRiskPct(String(r))}
@@ -219,7 +219,7 @@ export default function PositionSizeCalculatorPublic() {
               </div>
 
               <div>
-                <span className="block text-[10px] font-semibold uppercase tracking-wide text-[var(--text-faint)] mb-1.5">Leverage</span>
+                <span className="block text-[11px] font-semibold uppercase tracking-wide text-[var(--text-faint)] mb-1.5">Leverage</span>
                 <div className="grid grid-cols-4 sm:grid-cols-7 gap-1.5">
                   {LEVERAGES.map((l) => (
                     <button key={l} onClick={() => setLeverage(l)}
@@ -237,7 +237,7 @@ export default function PositionSizeCalculatorPublic() {
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <span className="text-xs font-medium text-rose-400">Stop Loss</span>
-                  <div className="flex rounded-md overflow-hidden border border-[var(--border-primary)] text-[10px] font-semibold">
+                  <div className="flex rounded-md overflow-hidden border border-[var(--border-primary)] text-[11px] font-semibold">
                     <button onClick={() => setSlMode("price")} className={`px-2 py-1 transition-colors ${slMode === "price" ? "bg-[var(--accent)] text-white" : "text-[var(--text-muted)]"}`}>Price</button>
                     <button onClick={() => setSlMode("pips")} className={`px-2 py-1 transition-colors ${slMode === "pips" ? "bg-[var(--accent)] text-white" : "text-[var(--text-muted)]"}`}>Pips</button>
                   </div>
@@ -249,7 +249,7 @@ export default function PositionSizeCalculatorPublic() {
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <span className="text-xs font-medium text-emerald-400">Take Profit <span className="text-[var(--text-faint)] font-normal">(optional)</span></span>
-                  <div className="flex rounded-md overflow-hidden border border-[var(--border-primary)] text-[10px] font-semibold">
+                  <div className="flex rounded-md overflow-hidden border border-[var(--border-primary)] text-[11px] font-semibold">
                     <button onClick={() => setTpMode("price")} className={`px-2 py-1 transition-colors ${tpMode === "price" ? "bg-[var(--accent)] text-white" : "text-[var(--text-muted)]"}`}>Price</button>
                     <button onClick={() => setTpMode("pips")} className={`px-2 py-1 transition-colors ${tpMode === "pips" ? "bg-[var(--accent)] text-white" : "text-[var(--text-muted)]"}`}>Pips</button>
                     <button onClick={() => setTpMode("rr")} className={`px-2 py-1 transition-colors ${tpMode === "rr" ? "bg-[var(--accent)] text-white" : "text-[var(--text-muted)]"}`}>R:R</button>
@@ -263,7 +263,7 @@ export default function PositionSizeCalculatorPublic() {
             <div className="space-y-4">
               <div className="bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--text-faint)]">Position Size</span>
+                  <span className="text-[11px] font-semibold uppercase tracking-wide text-[var(--text-faint)]">Position Size</span>
                   <button onClick={copyLots} className="flex items-center gap-1 text-[11px] font-semibold text-[var(--accent)] hover:opacity-80 transition-opacity">
                     {copied ? <><Check size={12} /> Copied</> : <><Copy size={12} /> Copy</>}
                   </button>
@@ -271,27 +271,27 @@ export default function PositionSizeCalculatorPublic() {
                 <div className="text-3xl font-bold text-[var(--accent)] tabular-nums mb-3">{calc ? fmt(calc.lots, 2) : "0.00"} <span className="text-base text-[var(--text-muted)] font-medium">lots</span></div>
                 <div className="grid grid-cols-3 gap-2">
                   <div className="bg-white/[0.03] border border-white/10 rounded-lg px-2.5 py-2">
-                    <div className="text-[10px] text-[var(--text-faint)]">Standard</div>
+                    <div className="text-[11px] text-[var(--text-faint)]">Standard</div>
                     <div className="text-sm font-semibold text-[var(--text-primary)] tabular-nums">{calc ? fmt(calc.lots, 2) : "0.00"}</div>
                   </div>
                   <div className="bg-white/[0.03] border border-white/10 rounded-lg px-2.5 py-2">
-                    <div className="text-[10px] text-[var(--text-faint)]">Mini</div>
+                    <div className="text-[11px] text-[var(--text-faint)]">Mini</div>
                     <div className="text-sm font-semibold text-[var(--text-primary)] tabular-nums">{calc ? fmt(calc.lots * 10, 1) : "0.0"}</div>
                   </div>
                   <div className="bg-white/[0.03] border border-white/10 rounded-lg px-2.5 py-2">
-                    <div className="text-[10px] text-[var(--text-faint)]">Micro</div>
+                    <div className="text-[11px] text-[var(--text-faint)]">Micro</div>
                     <div className="text-sm font-semibold text-[var(--text-primary)] tabular-nums">{calc ? fmt(calc.lots * 100, 1) : "0.0"}</div>
                   </div>
                 </div>
               </div>
 
               <div className="bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl p-4">
-                <span className="block text-[10px] font-semibold uppercase tracking-wide text-[var(--text-faint)] mb-2">Risk Exposure</span>
+                <span className="block text-[11px] font-semibold uppercase tracking-wide text-[var(--text-faint)] mb-2">Risk Exposure</span>
                 <div className="text-xl font-bold text-[var(--text-primary)] tabular-nums mb-2">{fmt(riskPctNum, 1)}% <span className="text-sm text-[var(--text-muted)] font-medium">({calc ? `$${fmt(calc.riskAmount)}` : "$0"})</span></div>
                 <div className="h-1.5 rounded-full bg-white/10 overflow-hidden mb-1.5">
                   <div className="h-full bg-[var(--accent)] rounded-full transition-all" style={{ width: `${(riskPctNum / 5) * 100}%` }} />
                 </div>
-                <div className="flex justify-between text-[10px] text-[var(--text-faint)]">
+                <div className="flex justify-between text-[11px] text-[var(--text-faint)]">
                   <span>0%</span><span>1%</span><span>2%</span><span>3%</span><span>4%</span><span>5%</span>
                 </div>
               </div>

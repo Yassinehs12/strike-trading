@@ -6,9 +6,12 @@ import { isProPlan } from "../../lib/plan";
 
 export const GlobalStyle = () => (
   <style>{`
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
     .tj-root { font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; }
-    .tj-mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+    /* One numeric face everywhere: Inter with tabular figures, so P&L, prices and
+       percentages align in columns without a second font download. */
+    .tj-root { font-variant-numeric: tabular-nums; }
+    .tj-mono { font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; font-variant-numeric: tabular-nums slashed-zero; font-feature-settings: 'tnum' 1, 'zero' 1, 'cv11' 1; letter-spacing: -0.01em; }
     .tj-scrollbar::-webkit-scrollbar { height: 6px; width: 6px; }
     .tj-scrollbar::-webkit-scrollbar-track { background: transparent; }
     .tj-scrollbar::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 4px; }
@@ -133,20 +136,79 @@ export const SectionHeader = ({ title, subtitle, icon, noMargin }) => (
 );
 
 
-export const EmptyState = ({ icon: Icon, title, sub, action }) => (
-  <div className="flex flex-col items-center justify-center text-center py-14 px-4">
-    <div className="w-12 h-12 rounded-full bg-[var(--bg-tertiary)] flex items-center justify-center mb-3">
-      <Icon size={20} className="text-[var(--text-muted)]" />
+// Illustrated empty state: soft gradient halo + orbit rings behind a gradient
+// icon chip. One clear action (pass it as `action`). Same API as before.
+export const EmptyState = ({ icon: Icon, title, sub, action, compact = false }) => (
+  <div className={`flex flex-col items-center justify-center text-center px-4 ${compact ? "py-8" : "py-14"}`}>
+    <div className="relative w-28 h-28 mb-4 flex items-center justify-center" aria-hidden="true">
+      <div className="absolute inset-0 rounded-full opacity-60 blur-2xl" style={{ background: "var(--accent-gradient)", opacity: 0.22 }} />
+      <svg className="absolute inset-0" viewBox="0 0 112 112" fill="none">
+        <circle cx="56" cy="56" r="54" stroke="var(--border-secondary)" strokeDasharray="2 6" strokeLinecap="round" />
+        <circle cx="56" cy="56" r="40" stroke="var(--border-primary)" />
+        <circle cx="96" cy="56" r="3" fill="var(--accent)" />
+        <circle cx="22" cy="34" r="2" fill="#F472B6" />
+        <circle cx="30" cy="92" r="2.5" fill="#4F7CFF" />
+      </svg>
+      <div className="relative w-14 h-14 rounded-2xl tj-gradient-bg flex items-center justify-center shadow-lg shadow-purple-500/25">
+        <Icon size={24} className="text-white" />
+      </div>
     </div>
-    <p className="text-sm font-semibold text-[var(--text-secondary)]">{title}</p>
-    {sub && <p className="text-xs text-[var(--text-muted)] mt-1 max-w-xs">{sub}</p>}
-    {action}
+    <p className="text-base font-semibold text-[var(--text-primary)]">{title}</p>
+    {sub && <p className="text-sm text-[var(--text-muted)] mt-1 max-w-sm leading-relaxed">{sub}</p>}
+    {action && <div className="mt-1">{action}</div>}
   </div>
 );
 
 
 export const Skeleton = ({ className = "" }) => <div className={`tj-skeleton bg-[var(--bg-tertiary)] rounded-lg ${className}`} />;
 
+
+// Content-area loading placeholders (use instead of a centered spinner).
+export const ListSkeleton = ({ rows = 4, className = "" }) => (
+  <div className={`space-y-3 p-4 ${className}`} role="status" aria-label="Loading">
+    {Array.from({ length: rows }).map((_, i) => (
+      <div key={i} className="flex items-center gap-3">
+        <Skeleton className="h-9 w-9 rounded-full shrink-0" />
+        <div className="flex-1 space-y-2">
+          <Skeleton className="h-3 w-2/5" />
+          <Skeleton className="h-3 w-4/5" />
+        </div>
+      </div>
+    ))}
+  </div>
+);
+
+export const CardGridSkeleton = ({ cards = 2 }) => (
+  <div className="p-4 md:p-6 grid grid-cols-1 lg:grid-cols-2 gap-4" role="status" aria-label="Loading">
+    {Array.from({ length: cards }).map((_, i) => <Skeleton key={i} className="h-72" />)}
+  </div>
+);
+
+// Same stat tile the Dashboard uses; shared so every page reads the same.
+export const MetricTile = ({ label, value, valueClassName = "text-[var(--text-primary)]", sub, graphic }) => (
+  <Card className="p-3.5 md:p-4 tj-animate-in flex flex-col justify-between gap-3">
+    <div className="text-[11px] font-medium text-[var(--text-muted)] uppercase tracking-wide">{label}</div>
+    <div className="flex items-end justify-between gap-2">
+      <div className="min-w-0">
+        <div className={`tj-mono text-xl md:text-2xl font-bold leading-none ${valueClassName}`}>{value}</div>
+        {sub && <div className="text-[11px] text-[var(--text-faint)] mt-2">{sub}</div>}
+      </div>
+      {graphic && <div className="shrink-0 -mb-1">{graphic}</div>}
+    </div>
+  </Card>
+);
+
+// Segmented control used for ranges / view toggles.
+export const Segmented = ({ options, value, onChange, className = "" }) => (
+  <div className={`inline-flex items-center gap-1 bg-[var(--bg-tertiary)] border border-[var(--border-primary)] rounded-lg p-1 ${className}`}>
+    {options.map((o) => (
+      <button key={o.id} onClick={() => onChange(o.id)}
+        className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors ${value === o.id ? "tj-gradient-bg text-white shadow" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"}`}>
+        {o.label}
+      </button>
+    ))}
+  </div>
+);
 
 export const LoadingScreen = () => (
   <div className="p-4 md:p-6 space-y-6">
@@ -264,7 +326,7 @@ export const SemicircleGauge = ({ segments, size = 96, showLegend = true }) => {
       {showLegend && (
         <div className="flex items-center gap-3 -mt-1">
           {segments.map((seg, i) => (
-            <span key={i} className="text-[10px] font-bold" style={{ color: seg.color }}>{seg.value}</span>
+            <span key={i} className="text-[11px] font-bold" style={{ color: seg.color }}>{seg.value}</span>
           ))}
         </div>
       )}

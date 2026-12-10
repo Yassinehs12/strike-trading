@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
+import { ListSkeleton } from "./components/ui/Primitives";
 import {
   ShieldCheck, Ban, Clock, Trash2, Search, Loader2, Users, MessagesSquare, Radio, X, ShieldOff, CheckCircle2, Star, StarOff, ScrollText, Lock, Crown,
 } from "lucide-react";
@@ -42,10 +43,10 @@ function timeAgo(dateStr) {
 function StatusPill({ user }) {
   const isTimedOut = user.timeout_until && new Date(user.timeout_until) > new Date();
   if (user.is_banned) {
-    return <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/30 font-semibold"><Ban size={10} /> Banned</span>;
+    return <span className="inline-flex items-center gap-1 text-[11px] px-1.5 py-0.5 rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/30 font-semibold"><Ban size={10} /> Banned</span>;
   }
   if (isTimedOut) {
-    return <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30 font-semibold"><Clock size={10} /> Timed out</span>;
+    return <span className="inline-flex items-center gap-1 text-[11px] px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30 font-semibold"><Clock size={10} /> Timed out</span>;
   }
   return null;
 }
@@ -192,7 +193,7 @@ const BadgeManagerRow = ({ u, notify }) => {
 
       {open && (
         loading || granted === null ? (
-          <div className="flex justify-center py-6"><Loader2 size={16} className="text-[var(--accent)] animate-spin" /></div>
+          <ListSkeleton rows={3} />
         ) : (
           <div className="mt-3 pt-3 border-t border-white/10 space-y-3">
             {BADGE_GROUPS.map((group) => (
@@ -455,17 +456,17 @@ export default function AdminPanel({ session, profile, toast }) {
               <input className={`${inputCls} pl-8`} placeholder="Search users..." value={query} onChange={(e) => setQuery(e.target.value)} />
             </div>
             {isOwner ? (
-              <span className="inline-flex items-center gap-1 text-[10px] px-2 py-1 rounded-full bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--accent)]/30 font-semibold">
+              <span className="inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded-full bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--accent)]/30 font-semibold">
                 <Crown size={11} /> You're the owner — only you can grant or remove roles
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 text-[10px] px-2 py-1 rounded-full bg-[var(--bg-tertiary)] text-[var(--text-muted)] border border-[var(--border-primary)] font-semibold">
+              <span className="inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded-full bg-[var(--bg-tertiary)] text-[var(--text-muted)] border border-[var(--border-primary)] font-semibold">
                 <Lock size={11} /> Only the owner can grant or remove admin/supporter roles
               </span>
             )}
           </div>
           {usersLoading ? (
-            <div className="flex justify-center py-16"><Loader2 size={20} className="text-[var(--accent)] animate-spin" /></div>
+            <ListSkeleton rows={5} />
           ) : filteredUsers.length === 0 ? (
             <Card className="p-12 text-center text-sm text-[var(--text-muted)]">No users found.</Card>
           ) : (
@@ -488,7 +489,7 @@ export default function AdminPanel({ session, profile, toast }) {
             <input className={`${inputCls} pl-8`} placeholder="Search users..." value={query} onChange={(e) => setQuery(e.target.value)} />
           </div>
           {usersLoading ? (
-            <div className="flex justify-center py-16"><Loader2 size={20} className="text-[var(--accent)] animate-spin" /></div>
+            <ListSkeleton rows={5} />
           ) : filteredUsers.length === 0 ? (
             <Card className="p-12 text-center text-sm text-[var(--text-muted)]">No users found.</Card>
           ) : (
@@ -507,7 +508,7 @@ export default function AdminPanel({ session, profile, toast }) {
           </div>
 
           {contentLoading ? (
-            <div className="flex justify-center py-16"><Loader2 size={20} className="text-[var(--accent)] animate-spin" /></div>
+            <ListSkeleton rows={5} />
           ) : (
             <>
               <div>
@@ -569,7 +570,7 @@ export default function AdminPanel({ session, profile, toast }) {
             </button>
           </div>
           {spotlightsLoading ? (
-            <div className="flex justify-center py-16"><Loader2 size={20} className="text-[var(--accent)] animate-spin" /></div>
+            <ListSkeleton rows={5} />
           ) : (
             <>
               {activeSpotlight && (
@@ -651,7 +652,7 @@ export default function AdminPanel({ session, profile, toast }) {
         <div className="space-y-3">
           <p className="text-xs text-[var(--text-muted)]">Every ban, timeout, admin grant, deletion, and broadcast performed from this panel, most recent first.</p>
           {auditLoading ? (
-            <div className="flex justify-center py-16"><Loader2 size={20} className="text-[var(--accent)] animate-spin" /></div>
+            <ListSkeleton rows={5} />
           ) : auditLog.length === 0 ? (
             <Card className="p-12 text-center text-sm text-[var(--text-muted)]">No actions logged yet.</Card>
           ) : (

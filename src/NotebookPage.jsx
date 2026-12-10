@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
+import { ListSkeleton } from "./components/ui/Primitives";
 import {
   Plus, Search, Pin, PinOff, Trash2, Loader2, NotebookPen, Tag, X, CheckCircle2,
   ChevronDown, MoreVertical, Save, ArrowLeft, BookOpen, Brain, LineChart, ShieldAlert,
@@ -383,7 +384,7 @@ export default function NotebookPage({ session, toast }) {
                     <NotebookPen size={13} /> Blank note
                   </button>
                   <div className="border-t border-white/10 my-1" />
-                  <div className="px-3 pt-1 pb-1 text-[10px] uppercase tracking-wide text-[var(--text-faint)]">Templates</div>
+                  <div className="px-3 pt-1 pb-1 text-[11px] uppercase tracking-wide text-[var(--text-faint)]">Templates</div>
                   {STRUCTURE_TEMPLATES.map((t) => (
                     <button key={t.key} onClick={() => addNote({ title: t.label, content: t.body, tags: [], category: t.category })}
                       className="w-full text-left px-3 py-2 text-sm text-[var(--text-secondary)] hover:bg-white/5 hover:text-[var(--text-primary)] flex items-center gap-2 transition-colors">
@@ -458,7 +459,7 @@ export default function NotebookPage({ session, toast }) {
         </div>
 
         <div className="flex-1 overflow-y-auto">
-          {loading && <div className="flex justify-center py-10"><Loader2 size={18} className="text-[var(--accent)] animate-spin" /></div>}
+          {loading && <ListSkeleton rows={5} />}
 
           {!loading && filteredNotes.length === 0 && (
             <div className="text-center py-12 px-4">
@@ -498,10 +499,10 @@ export default function NotebookPage({ session, toast }) {
                 <div className="flex items-center justify-between mt-1.5">
                   <div className="flex gap-1 flex-wrap">
                     {(n.tags || []).slice(0, 2).map((t) => (
-                      <span key={t} className="text-[10px] text-[var(--text-faint)]">#{t}</span>
+                      <span key={t} className="text-[11px] text-[var(--text-faint)]">#{t}</span>
                     ))}
                   </div>
-                  <span className="text-[10px] text-[var(--text-faint)] shrink-0">{timeAgo(n.updatedAt)}</span>
+                  <span className="text-[11px] text-[var(--text-faint)] shrink-0">{timeAgo(n.updatedAt)}</span>
                 </div>
               </button>
             );
@@ -530,7 +531,7 @@ export default function NotebookPage({ session, toast }) {
                   ].map((s) => (
                     <div key={s.label} className="rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2.5">
                       <div className="text-lg font-bold text-[var(--text-primary)]">{s.value}</div>
-                      <div className="text-[10px] text-[var(--text-faint)] mt-0.5">{s.label}</div>
+                      <div className="text-[11px] text-[var(--text-faint)] mt-0.5">{s.label}</div>
                     </div>
                   ))}
                 </div>
@@ -564,7 +565,7 @@ export default function NotebookPage({ session, toast }) {
                         <CategoryIcon category={n.category} size={13} className="shrink-0" />
                         <span className="text-sm text-[var(--text-secondary)] truncate flex-1">{n.title || "Untitled note"}</span>
                         {n.pinned && <Pin size={10} className="text-amber-400 fill-amber-400 shrink-0" />}
-                        <span className="text-[10px] text-[var(--text-faint)] shrink-0">{timeAgo(n.updatedAt)}</span>
+                        <span className="text-[11px] text-[var(--text-faint)] shrink-0">{timeAgo(n.updatedAt)}</span>
                       </button>
                     ))}
                   </div>
@@ -643,7 +644,7 @@ export default function NotebookPage({ session, toast }) {
                   </button>
                   {moreMenuOpen && (
                     <div className="absolute right-0 mt-1.5 w-48 bg-[var(--bg-secondary)] border border-white/10 rounded-lg shadow-xl z-20 py-1">
-                      <div className="px-3 pt-1.5 pb-1 text-[10px] uppercase tracking-wide text-[var(--text-faint)]">Category</div>
+                      <div className="px-3 pt-1.5 pb-1 text-[11px] uppercase tracking-wide text-[var(--text-faint)]">Category</div>
                       {CATEGORY_ORDER.map((key) => (
                         <button key={key} onClick={() => setCategory(key)}
                           className={`w-full text-left px-3 py-1.5 text-xs flex items-center gap-2 transition-colors hover:bg-white/5 ${(selected.category || "general") === key ? "text-[var(--accent)]" : "text-[var(--text-secondary)]"}`}>
@@ -708,7 +709,7 @@ export default function NotebookPage({ session, toast }) {
                 value={draftContent}
                 onChange={(e) => { setDraftContent(e.target.value); setDirty(true); }}
                 placeholder="Write freely — playbooks, mistakes to avoid, checklists, mindset notes, anything worth remembering..."
-                className="w-full h-full min-h-[50vh] bg-transparent outline-none resize-none px-5 md:px-8 py-5 max-w-3xl mx-auto text-[15px] leading-[1.75] text-[var(--text-primary)] placeholder-zinc-600 font-[450]"
+                className="w-full h-full min-h-[50vh] bg-transparent outline-none resize-none px-5 md:px-8 py-5 max-w-3xl mx-auto text-base leading-[1.75] text-[var(--text-primary)] placeholder-zinc-600 font-[450]"
               />
             </div>
           </>

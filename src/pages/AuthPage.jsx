@@ -153,11 +153,11 @@ const AuthTerminalPreview = () => (
 
     <div className="flex items-center justify-between mt-1 pt-3 border-t border-white/10">
       <div>
-        <div className="text-[10px] uppercase tracking-wide text-zinc-500 font-semibold mb-0.5">Net P&L</div>
+        <div className="text-[11px] uppercase tracking-wide text-zinc-500 font-semibold mb-0.5">Net P&L</div>
         <div className="lp-mono text-base font-bold text-emerald-400">+$2,480</div>
       </div>
       <div className="w-28">
-        <div className="flex items-center justify-between text-[10px] text-zinc-500 font-semibold mb-1">
+        <div className="flex items-center justify-between text-[11px] text-zinc-500 font-semibold mb-1">
           <span>Daily loss limit</span><span className="lp-mono text-zinc-300">22%</span>
         </div>
         <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
@@ -286,7 +286,7 @@ export const AuthPage = ({ onBack }) => {
           <h1 className="text-[2.65rem] font-extrabold leading-[1.08] tracking-tight mb-4 text-white">
             Trade with a system,<br /> not a feeling.
           </h1>
-          <p className="text-zinc-400 text-[15px] leading-relaxed max-w-md mb-7">
+          <p className="text-zinc-400 text-base leading-relaxed max-w-md mb-7">
             Log every trade, track your funding challenge rules in real time, and see the analytics that actually explain your edge.
           </p>
 

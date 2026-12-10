@@ -223,7 +223,7 @@ const GoalCard = ({ goal, trades, onEdit, onDelete, onToggleComplete, busy }) =>
                 style={{ width: `${progress.pct}%` }} />
             </div>
             <div className="flex items-center justify-between mt-1.5">
-              <span className="text-[10px] text-[var(--text-faint)]">
+              <span className="text-[11px] text-[var(--text-faint)]">
                 {formatValue(goal.metric, progress.target - progress.current > 0 ? progress.target - progress.current : 0)} remaining
               </span>
             </div>

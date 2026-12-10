@@ -8,7 +8,7 @@ import {
   ShieldAlert, Repeat2, Crosshair, ClipboardList, ChevronDown, Minus, ArrowUpRight, ArrowDownRight,
 } from "lucide-react";
 import { fetchJournalEntries, upsertJournalEntry } from "./db";
-import { Card, EmptyState, CustomTooltip } from "./components/ui/Primitives";
+import { Card, EmptyState, CustomTooltip, ListSkeleton } from "./components/ui/Primitives";
 
 const inputCls = "w-full bg-[var(--bg-primary)] border border-white/10 focus:border-[var(--accent)]/60 focus:ring-1 focus:ring-[var(--accent)]/30 outline-none rounded-lg px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder-zinc-600 transition-colors resize-none";
 
@@ -222,12 +222,12 @@ const Delta = ({ current, previous, higherIsBetter = true, suffix = "" }) => {
   if (previous == null || current == null || (previous === 0 && current === 0)) return null;
   const diff = current - previous;
   if (Math.abs(diff) < 0.01) return (
-    <span className="flex items-center gap-0.5 text-[10px] text-[var(--text-faint)]"><Minus size={10} /> flat vs last</span>
+    <span className="flex items-center gap-0.5 text-[11px] text-[var(--text-faint)]"><Minus size={10} /> flat vs last</span>
   );
   const good = higherIsBetter ? diff > 0 : diff < 0;
   const Icon = diff > 0 ? ArrowUpRight : ArrowDownRight;
   return (
-    <span className={`flex items-center gap-0.5 text-[10px] font-semibold ${good ? "text-emerald-400" : "text-rose-400"}`}>
+    <span className={`flex items-center gap-0.5 text-[11px] font-semibold ${good ? "text-emerald-400" : "text-rose-400"}`}>
       <Icon size={10} /> {Math.abs(diff).toFixed(0)}{suffix} vs last
     </span>
   );
@@ -247,7 +247,7 @@ const SecondaryMetric = ({ icon: Icon, label, value, accent, deltaEl, sub }) => 
   <div className="flex-1 min-w-[110px] border-l border-white/[0.06] pl-4 first:border-l-0 first:pl-0">
     <div className="flex items-center gap-1.5 text-[11px] text-[var(--text-muted)] mb-1"><Icon size={12} /> {label}</div>
     <div className={`tj-mono text-xl font-bold ${accent || "text-[var(--text-primary)]"}`}>{value}</div>
-    {sub && <div className="text-[10px] text-[var(--text-faint)] mt-0.5">{sub}</div>}
+    {sub && <div className="text-[11px] text-[var(--text-faint)] mt-0.5">{sub}</div>}
     {deltaEl && <div className="mt-1">{deltaEl}</div>}
   </div>
 );
@@ -255,9 +255,9 @@ const SecondaryMetric = ({ icon: Icon, label, value, accent, deltaEl, sub }) => 
 /* Tertiary metric — quiet, small, scanning-only */
 const TertiaryMetric = ({ label, value, accent, sub }) => (
   <div className="bg-white/[0.02] border border-white/[0.06] rounded-lg px-3 py-2.5">
-    <div className="text-[10px] font-medium text-[var(--text-faint)] mb-1">{label}</div>
-    <div className={`tj-mono text-[13px] font-semibold ${accent || "text-[var(--text-secondary)]"}`}>{value}</div>
-    {sub && <div className="text-[10px] text-[var(--text-faint)] mt-0.5 truncate">{sub}</div>}
+    <div className="text-[11px] font-medium text-[var(--text-faint)] mb-1">{label}</div>
+    <div className={`tj-mono text-sm font-semibold ${accent || "text-[var(--text-secondary)]"}`}>{value}</div>
+    {sub && <div className="text-[11px] text-[var(--text-faint)] mt-0.5 truncate">{sub}</div>}
   </div>
 );
 
@@ -277,7 +277,7 @@ const ReviewWorkflow = () => (
           <span className="tj-mono text-[11px] font-semibold text-[var(--text-faint)]">{s.n}</span>
           <div className="leading-tight">
             <div className="text-[11px] font-semibold text-[var(--text-tertiary)]">{s.label}</div>
-            <div className="text-[10px] text-[var(--text-faint)]">{s.desc}</div>
+            <div className="text-[11px] text-[var(--text-faint)]">{s.desc}</div>
           </div>
         </div>
         {i < WORKFLOW_STEPS.length - 1 && <div className="w-6 self-center h-px bg-white/10 mx-2" />}
@@ -452,9 +452,9 @@ export default function JournalingPage({ session, trades, toast }) {
             {existingEntry && <CheckCircle2 size={13} className="text-emerald-400" aria-label="Review saved" />}
           </div>
           {isCurrentPeriod ? (
-            <span className="text-[10px] font-bold uppercase tracking-wide text-[var(--accent)] mt-0.5">Current {mode === "weekly" ? "week" : "month"}</span>
+            <span className="text-[11px] font-bold uppercase tracking-wide text-[var(--accent)] mt-0.5">Current {mode === "weekly" ? "week" : "month"}</span>
           ) : (
-            <span className="text-[10px] text-[var(--text-faint)] mt-0.5">&nbsp;</span>
+            <span className="text-[11px] text-[var(--text-faint)] mt-0.5">&nbsp;</span>
           )}
         </div>
         <button onClick={() => shiftPeriod(1)} disabled={isFuturePeriod} aria-label="Next period"
@@ -567,7 +567,7 @@ export default function JournalingPage({ session, trades, toast }) {
                       <Icon size={11} />
                     </span>
                     <div>
-                      <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--text-faint)]">{ins.category}</span>
+                      <span className="text-[11px] font-semibold uppercase tracking-wide text-[var(--text-faint)]">{ins.category}</span>
                       <p className="text-sm text-[var(--text-secondary)] leading-snug">{ins.text}</p>
                     </div>
                   </li>
@@ -666,7 +666,7 @@ export default function JournalingPage({ session, trades, toast }) {
       )}
 
       {loading && (
-        <div className="flex justify-center py-10"><Loader2 size={20} className="text-[var(--accent)] animate-spin" /></div>
+        <ListSkeleton rows={5} />
       )}
     </div>
   );
